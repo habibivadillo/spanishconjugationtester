@@ -44,3 +44,7 @@ js/keyboard.js        keyboard-only flow and key hints
 ```
 
 The scripts are plain `<script src>` files (no modules), so the page works when opened straight from your files. Keep their order in `index.html`: data and engine first, then the screens, then the add-ons. When you change a file, bump the `?v=` number on its tag in `index.html` so the browser loads the new copy instead of an old cached one.
+
+## Version label
+
+The bottom-right corner shows the version you have loaded. When you run the quiz with `python -m http.server` from this folder, it shows the short commit hash (for example `commit 1a2b3c4`), which should match `git log -1 --oneline` after a `git pull`. Opened straight from your files, it shows the fallback date version from `js/version.js`.
