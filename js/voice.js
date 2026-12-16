@@ -20,7 +20,7 @@
       "service-not-allowed": "Speech recognition isn't allowed here. Allow the microphone for this page, then try again.",
       "network": "Speech recognition needs an internet connection. Check you're online, or type your answer.",
       "audio-capture": "No microphone was found. Plug one in, or type your answer.",
-      "no-speech": "I didn't hear anything. Press the mic and try again.",
+      "no-speech": "I didn't hear anything. Press Enter to try again.",
       "language-not-supported": "Spanish speech recognition isn't available in this browser."
     };
 
@@ -29,7 +29,7 @@
       try {
         rec = new SR();
         rec.lang = "es-ES"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-        rec.onstart = () => { listening = true; setState("listening"); note.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span>'; note.append("Listening… say the Spanish form."); note.classList.remove("err"); };
+        rec.onstart = () => { listening = true; setState("listening"); note.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span>'; note.append("Listening… say the Spanish form. Enter stops, Esc cancels."); note.classList.remove("err"); };
         rec.onresult = e => {
           let text = "", final = false;
           for (const r of e.results) { text += r[0].transcript; if (r.isFinal) final = true; }
@@ -37,11 +37,11 @@
           if (final) {
             fromVoice = !!box.value;
             box.classList.remove("interim");
-            if (fromVoice) say("Heard \"" + box.value + "\". Press Enter or the green button to check, or Esc to say it again.");
+            if (fromVoice) say("Heard \"" + box.value + "\". Press Enter to check, or Esc to clear it.");
           }
         };
         rec.onerror = e => { listening = false; setState(""); box.classList.remove("interim"); if (e.error !== "aborted") say(ERRORS[e.error] || "Voice input stopped (" + e.error + "). Try again, or type your answer.", true); };
-        rec.onend = () => { listening = false; box.classList.remove("interim"); setState(fromVoice && box.value && !box.disabled ? "ready" : ""); if (!fromVoice && note.textContent.startsWith("Listening")) say("I didn't catch that. Press the mic and try again."); };
+        rec.onend = () => { listening = false; box.classList.remove("interim"); setState(fromVoice && box.value && !box.disabled ? "ready" : ""); if (!fromVoice && note.textContent.startsWith("Listening")) say("I didn't catch that. Press Enter to try again."); };
         fromVoice = false; box.value = "";
         rec.start();
       } catch (err) { setState(""); say("Couldn't start the microphone. Try again, or type your answer.", true); }
@@ -55,7 +55,14 @@
       start();
     });
     box.addEventListener("input", () => { if (fromVoice) { fromVoice = false; setState(""); say(""); } });
-    box.addEventListener("keydown", e => { if (e.key === "Escape" && !box.disabled) { e.preventDefault(); reset(); start(); } });
+    // Keyboard flow: Enter on an empty box opens the mic, Enter while listening stops it,
+    // Enter on a filled box checks (handled in events.js), Esc clears the box.
+    document.addEventListener("keydown", e => {
+      if (e.target !== box || box.disabled) return;
+      if (e.key === "Enter" && listening) { e.preventDefault(); e.stopImmediatePropagation(); stop(); return; }
+      if (e.key === "Enter" && !box.value.trim()) { e.preventDefault(); e.stopImmediatePropagation(); start(); return; }
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); stop(); box.value = ""; fromVoice = false; setState(""); say("Cleared. Press Enter to speak again, or type."); }
+    }, true);
 
     const r0 = renderQuestion, s0 = submitAnswer;
     renderQuestion = function () { reset(); r0(); };
