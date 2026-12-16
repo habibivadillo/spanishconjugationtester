@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish Conjugation Quiz</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1f2328; --muted: #5f6670;
+    --line: #dedbd2; --accent: #2457c5; --good: #1a7f37; --bad: #c62828; --warn: #b26a00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.2rem; margin: 24px 0 8px; }
+  h3 { font-size: 1rem; margin: 16px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .hidden { display: none !important; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 8px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tense-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; margin: 8px 0; }
+  label { cursor: pointer; }
+  select { font: inherit; padding: 6px; border-radius: 6px; border: 1px solid var(--line); }
+  .progress { color: var(--muted); font-size: .9rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+  .tag { font-size: .8rem; background: #eef2fb; color: #1d3f8f; border-radius: 999px; padding: 2px 10px; }
+  .tag.person { background: #fff3e0; color: #8a4b00; }
+  .english { font-size: 1.3rem; margin: 8px 0; }
+  .english b { background: #fff6c2; padding: 0 3px; border-radius: 3px; }
+  .prompt { color: var(--muted); margin: 8px 0; }
+  input[type=text] { font: inherit; font-size: 1.2rem; width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 8px; }
+  input[type=text]:focus { outline: none; border-color: var(--accent); }
+  .accents { margin: 8px 0 12px; }
+  .accents button { padding: 4px 10px; min-width: 38px; }
+  .feedback { margin-top: 14px; padding: 12px 14px; border-radius: 8px; }
+  .feedback.good { background: #e8f5ec; border: 1px solid #b7e0c3; }
+  .feedback.bad { background: #fdecec; border: 1px solid #f3c0c0; }
+  .feedback.partial { background: #fff5e0; border: 1px solid #f1d39a; }
+  .feedback .es { font-style: italic; margin-top: 6px; }
+  .big { font-size: 2.4rem; font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; min-width: 80px; }
+  .bar span { display: block; height: 100%; }
+  .weak { border-left: 4px solid var(--bad); padding: 8px 12px; background: #fff; margin: 8px 0; border-radius: 0 6px 6px 0; }
+  .tip { color: var(--muted); font-size: .92rem; }
+  .endings { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem; }
+  .muted { color: var(--muted); }
+  .good-t { color: var(--good); } .bad-t { color: var(--bad); } .warn-t { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spanish Conjugation Quiz</h1>
+  <p class="sub">Translate the highlighted English verb into Spanish. Every tense, every person, regular -ar, -er and -ir verbs.</p>
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <section id="setup">
+    <div class="card">
+      <h2 style="margin-top:0">Tenses to include</h2>
+      <div class="row">
+        <button type="button" id="allTenses">Select all</button>
+        <button type="button" id="noTenses">Select none</button>
+      </div>
+      <div class="tense-grid" id="tenseList"></div>
+
+      <h2>Verb types</h2>
+      <div class="row" id="classList"></div>
+
+      <h2>Quiz</h2>
+      <div class="row">
+        <label>Length:
+          <select id="length">
+            <option value="10">10 questions</option>
+            <option value="20" selected>20 questions</option>
+            <option value="40">40 questions</option>
+            <option value="all">Every combination selected</option>
+          </select>
+        </label>
+        <label>Mode:
+          <select id="mode">
+            <option value="coverage">Mixed: least-practised combinations first</option>
+            <option value="weak">Practise my weak spots</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted" id="coverageInfo"></p>
+      <div class="row">
+        <button class="primary" id="startBtn">Start quiz</button>
+        <button type="button" id="resetBtn">Reset saved progress</button>
+      </div>
+    </div>
+
+    <div class="card" id="overallCard">
+      <h2 style="margin-top:0">Your progress across all quizzes</h2>
+      <div id="overallStats"></div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ SCREEN ============ -->
+  <section id="quiz" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span class="progress" id="progress"></span>
+        <span class="progress" id="runningScore"></span>
+      </div>
+      <div class="tags" id="qTags"></div>
+      <div class="english" id="qEnglish"></div>
+      <div class="prompt" id="qPrompt"></div>
+      <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the Spanish verb form…">
+      <div class="accents row" id="accentBtns"></div>
+      <div class="row">
+        <button class="primary" id="checkBtn">Check</button>
+        <button id="skipBtn">I don't know</button>
+        <button class="primary hidden" id="nextBtn">Next</button>
+        <button id="quitBtn" style="margin-left:auto">End quiz now</button>
+      </div>
+      <div id="feedback" class="feedback hidden"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS SCREEN ============ -->
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="big" id="scoreBig"></div>
+      <div id="scoreText" class="muted"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Where you need to improve</h2>
+      <div id="weakAreas"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Types of mistakes</h2>
+      <div id="mistakeTypes"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Breakdown</h2>
+      <h3>By tense</h3><div id="byTense"></div>
+      <h3>By person</h3><div id="byPerson"></div>
+      <h3>By verb type</h3><div id="byClass"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Questions you missed</h2>
+      <div id="missed"></div>
+    </div>
+    <div class="row">
+      <button class="primary" id="practiceWeakBtn">Practise my weak spots</button>
+      <button id="backBtn">Back to settings</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+/* =========================================================
+   1. PERSONS
+   Index 0-5: yo, tú, él/ella/usted, nosotros, vosotros, ellos/ellas/ustedes
+   ========================================================= */
+const PERSON_NAMES = ["yo", "tú", "él/ella/usted", "nosotros", "vosotros", "ellos/ellas/ustedes"];
+
+// English subject options for each person. `es` is the Spanish pronoun shown as a hint.
+const SUBJECTS = [
+  [{ s: "I", o: "me", third: false, es: "yo" }],
+  [{ s: "you", o: "you", third: false, es: "tú" }],
+  [{ s: "he", o: "him", third: true, es: "él" },
+   { s: "she", o: "her", third: true, es: "ella" },
+   { s: "you", o: "you", third: false, es: "usted" }],
+  [{ s: "we", o: "us", third: false, es: "nosotros" }],
+  [{ s: "you all", o: "you all", third: false, es: "vosotros" }],
+  [{ s: "they", o: "them", third: false, es: "ellos" },
+   { s: "they", o: "them", third: false, es: "ellas" },
+   { s: "you all", o: "you all", third: false, es: "ustedes" }]
+];
+
+// Who you are speaking to for commands (no "yo" command exists).
+const IMPERATIVE_ADDRESSEE = {
+  1: { es: "tú", note: "talking to a friend" },
+  2: { es: "usted", note: "talking to someone formally" },
+  3: { es: "nosotros", note: "\"let's\"" },
+  4: { es: "vosotros", note: "talking to a group of friends (Spain)" },
+  5: { es: "ustedes", note: "talking to a group" }
+};
+
+/* =========================================================
+   2. VERBS — fully regular in every tense (no stem changes,
+   no spelling changes, regular past participles)
+   ========================================================= */
+const VERBS = [
+  // -ar
+  { inf: "hablar",    en: ["speak", "speaks", "spoke", "spoken"],          obj: ["Spanish", "español"] },
+  { inf: "trabajar",  en: ["work", "works", "worked", "worked"],           obj: ["at the bank", "en el banco"] },
+  { inf: "cocinar",   en: ["cook", "cooks", "cooked", "cooked"],           obj: ["dinner", "la cena"] },
+  { inf: "estudiar",  en: ["study", "studies", "studied", "studied"],      obj: ["math", "matemáticas"] },
+  { inf: "bailar",    en: ["dance", "dances", "danced", "danced"],         obj: ["salsa", "salsa"] },
+  { inf: "cantar",    en: ["sing", "sings", "sang", "sung"],               obj: ["the song", "la canción"] },
+  { inf: "comprar",   en: ["buy", "buys", "bought", "bought"],             obj: ["bread", "pan"] },
+  { inf: "escuchar",  en: ["listen to", "listens to", "listened to", "listened to"], obj: ["the radio", "la radio"] },
+  { inf: "lavar",     en: ["wash", "washes", "washed", "washed"],          obj: ["the car", "el coche"] },
+  { inf: "caminar",   en: ["walk", "walks", "walked", "walked"],           obj: ["to school", "a la escuela"] },
+  // -er
+  { inf: "comer",     en: ["eat", "eats", "ate", "eaten"],                 obj: ["two hot dogs", "dos perritos calientes"] },
+  { inf: "beber",     en: ["drink", "drinks", "drank", "drunk"],           obj: ["water", "agua"] },
+  { inf: "aprender",  en: ["learn", "learns", "learned", "learned"],       obj: ["French", "francés"] },
+  { inf: "vender",    en: ["sell", "sells", "sold", "sold"],               obj: ["the house", "la casa"] },
+  { inf: "correr",    en: ["run", "runs", "ran", "run"],                   obj: ["in the park", "en el parque"] },
+  { inf: "comprender",en: ["understand", "understands", "understood", "understood"], obj: ["the lesson", "la lección"] },
+  { inf: "barrer",    en: ["sweep", "sweeps", "swept", "swept"],           obj: ["the floor", "el suelo"] },
+  // -ir
+  { inf: "vivir",     en: ["live", "lives", "lived", "lived"],             obj: ["in Madrid", "en Madrid"] },
+  { inf: "recibir",   en: ["receive", "receives", "received", "received"], obj: ["the letter", "la carta"] },
+  { inf: "compartir", en: ["share", "shares", "shared", "shared"],         obj: ["the pizza", "la pizza"] },
+  { inf: "subir",     en: ["go up", "goes up", "went up", "gone up"],      obj: ["the stairs", "las escaleras"] },
+  { inf: "asistir",   en: ["attend", "attends", "attended", "attended"],   obj: ["the class", "a la clase"] },
+  { inf: "discutir",  en: ["discuss", "discusses", "discussed", "discussed"], obj: ["the plan", "el plan"] }
+];
+VERBS.forEach(v => { v.cls = v.inf.slice(-2); v.stem = v.inf.slice(0, -2); });
+
+const CLASSES = ["ar", "er", "ir"];
+
+/* =========================================================
+   3. CONJUGATION ENGINE
+   ========================================================= */
+const END = {
+  present:   { ar: ["o","as","a","amos","áis","an"], er: ["o","es","e","emos","éis","en"], ir: ["o","es","e","imos","ís","en"] },
+  preterite: { ar: ["é","aste","ó","amos","asteis","aron"], er: ["í","iste","ió","imos","isteis","ieron"], ir: ["í","iste","ió","imos","isteis","ieron"] },
+  imperfect: { ar: ["aba","abas","aba","ábamos","abais","aban"], er: ["ía","ías","ía","íamos","íais","ían"], ir: ["ía","ías","ía","íamos","íais","ían"] },
+  presSubj:  { ar: ["e","es","e","emos","éis","en"], er: ["a","as","a","amos","áis","an"], ir: ["a","as","a","amos","áis","an"] },
+  impSubjRa: { ar: ["ara","aras","ara","áramos","arais","aran"], er: ["iera","ieras","iera","iéramos","ierais","ieran"], ir: ["iera","ieras","iera","iéramos","ierais","ieran"] },
+  impSubjSe: { ar: ["ase","ases","ase","ásemos","aseis","asen"], er: ["iese","ieses","iese","iésemos","ieseis","iesen"], ir: ["iese","ieses","iese","iésemos","ieseis","iesen"] }
+};
+const FUT_END  = ["é","ás","á","emos","éis","án"];       // added to the whole infinitive
+const COND_END = ["ía","ías","ía","íamos","íais","ían"];  // added to the whole infinitive
+
+const HABER = {
+  present:   ["he","has","ha","hemos","habéis","han"],
+  imperfect: ["había","habías","había","habíamos","habíais","habían"],
+  future:    ["habré","habrás","habrá","habremos","habréis","habrán"],
+  conditional:["habría","habrías","habría","habríamos","habríais","habrían"],
+  presSubj:  ["haya","hayas","haya","hayamos","hayáis","hayan"],
+  impSubjRa: ["hubiera","hubieras","hubiera","hubiéramos","hubierais","hubieran"],
+  impSubjSe: ["hubiese","hubieses","hubiese","hubiésemos","hubieseis","hubiesen"]
+};
+
+// Conjugate using a given class's endings. `cls` can differ from the verb's
+// real class: that is used to detect "used -ar endings on an -er verb" mistakes.
+function participle(stem, cls) { return stem + (cls === "ar" ? "ado" : "ido"); }
+
+function conjugate(verb, tense, p, cls = verb.cls) {
+  const s = verb.stem, inf = s + cls;
+  const pp = participle(s, cls);
+  switch (tense) {
+    case "present":     return [s + END.present[cls][p]];
+    case "preterite":   return [s + END.preterite[cls][p]];
+    case "imperfect":   return [s + END.imperfect[cls][p]];
+    case "future":      return [inf + FUT_END[p]];
+    case "conditional": return [inf + COND_END[p]];
+    case "presPerf":    return [HABER.present[p] + " " + pp];
+    case "pluperf":     return [HABER.imperfect[p] + " " + pp];
+    case "futPerf":     return [HABER.future[p] + " " + pp];
+    case "condPerf":    return [HABER.conditional[p] + " " + pp];
+    case "presSubj":    return [s + END.presSubj[cls][p]];
+    case "impSubj":     return [s + END.impSubjRa[cls][p], s + END.impSubjSe[cls][p]];
+    case "presPerfSubj":return [HABER.presSubj[p] + " " + pp];
+    case "pluperfSubj": return [HABER.impSubjRa[p] + " " + pp, HABER.impSubjSe[p] + " " + pp];
+    case "impAff":
+      if (p === 0) return [];
+      if (p === 1) return [s + END.present[cls][2]];          // habla, come, vive
+      if (p === 4) return [inf.slice(0, -1) + "d"];            // hablad, comed, vivid
+      return [s + END.presSubj[cls][p]];                       // hable, hablemos, hablen
+    case "impNeg":
+      if (p === 0) return [];
+      return ["no " + s + END.presSubj[cls][p]];               // no hables, no comáis…
+  }
+  return [];
+}
+
+/* =========================================================
+   4. TENSES: name, sentence templates, and study tips
+   Each template returns { en: [before, verbPhrase, after], es: [before, after] }
+   ========================================================= */
+const cap = str => str.charAt(0).toUpperCase() + str.slice(1);
+const have = sub => sub.third ? "has" : "have";
+
+const TENSES = [
+  { id: "present", name: "Present indicative", group: "Indicative",
+    make: (v, sub) => ({ en: ["Every day, " + sub.s + " ", sub.third ? v.en[1] : v.en[0], " " + v.obj[0] + "."],
+                         es: ["Todos los días, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "Habitual actions and facts now. Stem + ending." },
+  { id: "preterite", name: "Preterite", group: "Indicative",
+    make: (v, sub) => ({ en: ["Yesterday, " + sub.s + " ", v.en[2], " " + v.obj[0] + "."],
+                         es: ["Ayer, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "Completed actions at a specific moment in the past (yesterday, last year). Watch the accents on yo (-é / -í) and él (-ó / -ió)." },
+  { id: "imperfect", name: "Imperfect", group: "Indicative",
+    make: (v, sub) => ({ en: ["Back then, " + sub.s + " ", "used to " + v.en[0], " " + v.obj[0] + "."],
+                         es: ["En aquella época, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "\"Used to\" / \"was …-ing\": habits and background in the past. -ar → -aba; -er/-ir → -ía. Only nosotros takes an accent in -ar (-ábamos)." },
+  { id: "future", name: "Future", group: "Indicative",
+    make: (v, sub) => ({ en: ["Tomorrow, " + sub.s + " ", "will " + v.en[0], " " + v.obj[0] + "."],
+                         es: ["Mañana, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "\"Will …\". Add the endings to the whole infinitive (hablar + é). Same endings for -ar, -er and -ir. Every form has an accent except nosotros." },
+  { id: "conditional", name: "Conditional", group: "Indicative",
+    make: (v, sub) => ({ en: ["With more time, " + sub.s + " ", "would " + v.en[0], " " + v.obj[0] + "."],
+                         es: ["Con más tiempo, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "\"Would …\". Whole infinitive + -ía endings (hablaría, comería, viviría). Same endings for all three types." },
+  { id: "presPerf", name: "Present perfect", group: "Perfect (haber + participle)",
+    make: (v, sub) => ({ en: ["This week, " + sub.s + " ", have(sub) + " " + v.en[3], " " + v.obj[0] + "."],
+                         es: ["Esta semana, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "\"Have/has …-ed\". Present of haber (he, has, ha, hemos, habéis, han) + participle (-ado / -ido)." },
+  { id: "pluperf", name: "Pluperfect", group: "Perfect (haber + participle)",
+    make: (v, sub) => ({ en: ["Before the party, " + sub.s + " ", "had " + v.en[3], " " + v.obj[0] + "."],
+                         es: ["Antes de la fiesta, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "\"Had …-ed\" (not after \"if\"). Imperfect of haber (había, habías…) + participle." },
+  { id: "futPerf", name: "Future perfect", group: "Perfect (haber + participle)",
+    make: (v, sub) => ({ en: ["By Friday, " + sub.s + " ", "will have " + v.en[3], " " + v.obj[0] + "."],
+                         es: ["Para el viernes, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "\"Will have …-ed\". Future of haber (habré, habrás…) + participle." },
+  { id: "condPerf", name: "Conditional perfect", group: "Perfect (haber + participle)",
+    make: (v, sub) => ({ en: ["If it hadn't rained, " + sub.s + " ", "would have " + v.en[3], " " + v.obj[0] + "."],
+                         es: ["Si no hubiera llovido, " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "\"Would have …-ed\". Conditional of haber (habría, habrías…) + participle." },
+  { id: "presSubj", name: "Present subjunctive", group: "Subjunctive",
+    make: (v, sub) => ({ en: ["Mom wants " + sub.o + " ", "to " + v.en[0], " " + v.obj[0] + "."],
+                         es: ["Mamá quiere que " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "After wishes, requests, emotions (quiero que…). Swap the vowel: -ar verbs take -e endings, -er/-ir verbs take -a endings." },
+  { id: "impSubj", name: "Imperfect subjunctive", group: "Subjunctive",
+    make: (v, sub) => ({ en: ["Mom wanted " + sub.o + " ", "to " + v.en[0], " " + v.obj[0] + "."],
+                         es: ["Mamá quería que " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "Same triggers as the present subjunctive, but in the past (quería que…). -ar → -ara (or -ase); -er/-ir → -iera (or -iese). Nosotros has an accent: habláramos, comiéramos." },
+  { id: "presPerfSubj", name: "Present perfect subjunctive", group: "Subjunctive",
+    make: (v, sub) => ({ en: ["Mom is glad that " + sub.s + " ", have(sub) + " " + v.en[3], " " + v.obj[0] + "."],
+                         es: ["A mamá le alegra que " + sub.es + " ", " " + v.obj[1] + "."] }),
+    tip: "\"Have …-ed\" after a subjunctive trigger (me alegra que…). Present subjunctive of haber (haya, hayas…) + participle." },
+  { id: "pluperfSubj", name: "Pluperfect subjunctive", group: "Subjunctive",
+    make: (v, sub) => ({ en: ["If " + sub.s + " ", "had " + v.en[3], " " + v.obj[0] + ", everything would have been different."],
+                         es: ["Si " + sub.es + " ", " " + v.obj[1] + ", todo habría sido diferente."] }),
+    tip: "\"If … had …-ed\" (unreal past). Hubiera / hubiese + participle. Pairs with the conditional perfect: Si hubiera comido, habría estado lleno." },
+  { id: "impAff", name: "Affirmative command", group: "Imperative",
+    make: (v, sub, p) => ({ en: ["", p === 3 ? "Let's " + v.en[0] : cap(v.en[0]), " " + v.obj[0] + "!"],
+                            es: ["¡", " " + v.obj[1] + "!"] }),
+    tip: "Tú = él form of the present (habla, come, vive). Vosotros = infinitive with -r → -d (hablad). Usted, nosotros, ustedes = present subjunctive (hable, hablemos, hablen)." },
+  { id: "impNeg", name: "Negative command", group: "Imperative",
+    make: (v, sub, p) => ({ en: ["", p === 3 ? "Let's not " + v.en[0] : "Don't " + v.en[0], " " + v.obj[0] + "!"],
+                            es: ["¡", " " + v.obj[1] + "!"] }),
+    tip: "No + present subjunctive for every person: no hables, no hable, no hablemos, no habléis, no hablen. Type the \"no\" too." }
+];
+const TENSE_BY_ID = Object.fromEntries(TENSES.map(t => [t.id, t]));
+const isImperative = id => id === "impAff" || id === "impNeg";
+const personsFor = id => isImperative(id) ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5];
+
+/* =========================================================
+   5. ANSWER CHECKING
+   ========================================================= */
+const PRONOUNS = ["yo","tú","tu","él","el","ella","usted","ud","nosotros","nosotras","vosotros","vosotras","ellos","ellas","ustedes","uds"];
+
+function normalize(str) {
+  let s = str.toLowerCase().replace(/[¡!¿?.,;:"']/g, " ").replace(/\s+/g, " ").trim();
+  const words = s.split(" ");
+  // drop a leading subject pronoun (after an optional "no")
+  if (words.length > 1 && PRONOUNS.includes(words[0])) words.shift();
+  if (words.length > 2 && words[0] === "no" && PRONOUNS.includes(words[1])) words.splice(1, 1);
+  return words.join(" ");
+}
+const stripAccents = s => s.normalize("NFD").replace(/[\u0301\u0308]/g, "").normalize("NFC"); // keeps ñ
+
+// Every form of this verb → list of {tense, p}. Used to say what the learner actually typed.
+function formIndex(verb) {
+  const map = new Map();
+  for (const t of TENSES) for (const p of personsFor(t.id)) for (const f of conjugate(verb, t.id, p)) {
+    if (!map.has(f)) map.set(f, []);
+    map.get(f).push({ tense: t.id, p });
+  }
+  return map;
+}
+
+// Returns { score: 1 | 0.5 | 0, type, detail }
+function grade(q, raw) {
+  const ans = normalize(raw);
+  if (!ans) return { score: 0, type: "blank", detail: "No answer given." };
+  if (q.answers.includes(ans)) return { score: 1, type: "correct", detail: "" };
+
+  const plain = stripAccents(ans);
+  if (q.answers.some(a => stripAccents(a) === plain))
+    return { score: 0.5, type: "accent", detail: "Right form, but the accent is missing or misplaced." };
+
+  // missing "no" on a negative command
+  if (q.tense === "impNeg" && q.answers.some(a => a === "no " + ans || stripAccents(a) === "no " + plain))
+    return { score: 0, type: "missingNo", detail: "Negative commands need \"no\" in front." };
+
+  // the answer is a real form of this verb, just the wrong one
+  const idx = formIndex(q.verb);
+  const hits = idx.get(ans) || [...idx.entries()].filter(([f]) => stripAccents(f) === plain).flatMap(([, v]) => v);
+  if (hits.length) {
+    const sameTense = hits.find(h => h.tense === q.tense);
+    if (sameTense)
+      return { score: 0, type: "person", detail: "Right tense, wrong person: that is the " + PERSON_NAMES[sameTense.p] + " form." };
+    const h = hits.find(x => x.p === q.p) || hits[0];
+    return { score: 0, type: "tense", usedTense: h.tense,
+             detail: "Wrong tense: that is the " + TENSE_BY_ID[h.tense].name.toLowerCase() + " (" + PERSON_NAMES[h.p] + ")." };
+  }
+
+  // used the endings of a different verb type
+  for (const other of CLASSES) if (other !== q.verb.cls) {
+    const fake = conjugate(q.verb, q.tense, q.p, other);
+    if (fake.some(f => f === ans || stripAccents(f) === plain))
+      return { score: 0, type: "class", detail: "You used -" + other + " endings, but " + q.verb.inf + " is an -" + q.verb.cls + " verb." };
+  }
+
+  // compound tense: check the haber part and the participle separately
+  const parts = ans.split(" ");
+  const correctParts = q.answers[0].split(" ");
+  if (correctParts.length === 2 && correctParts[0] !== "no" && parts.length === 2) {
+    if (parts[1] === correctParts[1]) return { score: 0, type: "haber", detail: "Participle is right; the form of haber is wrong." };
+    if (q.answers.some(a => a.split(" ")[0] === parts[0])) return { score: 0, type: "participle", detail: "Haber is right; the participle is wrong (-ar → -ado, -er/-ir → -ido)." };
+  }
+  if (correctParts.length === 2 && correctParts[0] !== "no" && parts.length === 1)
+    return { score: 0, type: "haber", detail: "This tense needs two words: a form of haber + the participle." };
+
+  return { score: 0, type: "other", detail: "" };
+}
+
+const MISTAKE_LABELS = {
+  accent: "Accent marks",
+  person: "Right tense, wrong person",
+  tense: "Mixed up the tense",
+  class: "Used the wrong verb-type endings (-ar vs -er/-ir)",
+  haber: "Wrong form of haber in compound tenses",
+  participle: "Wrong past participle",
+  missingNo: "Forgot \"no\" in negative commands",
+  blank: "Didn't know / skipped",
+  other: "Other spelling or ending errors"
+};
+const MISTAKE_TIPS = {
+  accent: "Accents change meaning (hablo = I speak, habló = he spoke). Use the accent buttons and check yo/él in the preterite, the future, and nosotros in the imperfect and imperfect subjunctive.",
+  person: "Drill the six endings of each tense out loud in order: yo, tú, él, nosotros, vosotros, ellos.",
+  tense: "Look at the English clue: \"used to\" = imperfect, \"yesterday … -ed\" = preterite, \"would\" = conditional, \"if … had\" = pluperfect subjunctive, \"wants me to\" = present subjunctive.",
+  class: "-er and -ir verbs share almost all endings; -ar verbs are the odd ones out. In the subjunctive the vowel swaps: -ar → e, -er/-ir → a.",
+  haber: "Learn haber by itself in each tense: he/había/habré/habría/haya/hubiera.",
+  participle: "Participles are regular here: hablar → hablado, comer → comido, vivir → vivido.",
+  missingNo: "Negative commands always start with no: no hables, no comáis.",
+  blank: "Review the ending tables below for the tenses you skipped, then retry them in weak-spot mode.",
+  other: "Compare your answer with the correct one letter by letter; usually one ending is off."
+};
+
+/* =========================================================
+   6. SAVED PROGRESS (localStorage, kept between visits)
+   stats[key] = { n: attempts, s: total score }  key = tense|person|class
+   ========================================================= */
+const STORE_KEY = "spanishConjQuiz.v1";
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { stats: {}, quizzes: [] }; }
+  catch { return { stats: {}, quizzes: [] }; }
+}
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} }
+let store = loadStore();
+const comboKey = (tense, p, cls) => tense + "|" + p + "|" + cls;
+
+/* =========================================================
+   7. BUILDING A QUIZ
+   ========================================================= */
+const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function selectedTenses() { return [...document.querySelectorAll("#tenseList input:checked")].map(i => i.value); }
+function selectedClasses() { return [...document.querySelectorAll("#classList input:checked")].map(i => i.value); }
+
+function allCombos(tenses, classes) {
+  const out = [];
+  for (const t of tenses) for (const p of personsFor(t)) for (const c of classes) out.push({ tense: t, p, cls: c });
+  return out;
+}
+
+function pickCombos(combos, n, mode) {
+  if (mode === "weak") {
+    // weight by how badly each combination is going (untested ones count as medium)
+    const pool = combos.map(c => {
+      const st = store.stats[comboKey(c.tense, c.p, c.cls)];
+      const acc = st ? st.s / st.n : 0.5;
+      return { c, w: Math.pow(1 - acc, 2) + 0.05 };
+    });
+    const out = [];
+    while (out.length < n && pool.length) {
+      const total = pool.reduce((a, x) => a + x.w, 0);
+      let r = Math.random() * total, i = 0;
+      while (r > pool[i].w) { r -= pool[i].w; i++; }
+      out.push(pool.splice(i, 1)[0].c);
+    }
+    return shuffle(out);
+  }
+  // coverage: least-practised combinations first, random among ties
+  const sorted = shuffle(combos.slice()).sort((a, b) =>
+    ((store.stats[comboKey(a.tense, a.p, a.cls)] || {}).n || 0) - ((store.stats[comboKey(b.tense, b.p, b.cls)] || {}).n || 0));
+  return shuffle(sorted.slice(0, n));
+}
+
+function buildQuestion(combo) {
+  const verb = rand(VERBS.filter(v => v.cls === combo.cls));
+  const t = TENSE_BY_ID[combo.tense];
+  let sub;
+  if (isImperative(combo.tense)) {
+    const a = IMPERATIVE_ADDRESSEE[combo.p];
+    sub = { s: "", o: "", third: false, es: a.es, note: a.note };
+  } else {
+    sub = rand(SUBJECTS[combo.p]);
+  }
+  const parts = t.make(verb, sub, combo.p);
+  const answers = conjugate(verb, combo.tense, combo.p);
+  return { ...combo, verb, sub, parts, answers };
+}
+
+/* =========================================================
+   8. QUIZ STATE + SCREENS
+   ========================================================= */
+let quiz = null; // { questions, i, results: [{q, answer, g}] }
+const $ = id => document.getElementById(id);
+function show(id) { ["setup", "quiz", "results"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0, 0); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+
+function spanishSentence(q, form) {
+  let s = q.parts.es[0] + form + q.parts.es[1];
+  if (s.startsWith("¡")) s = "¡" + cap(s.slice(1));
+  return s;
+}
+
+function startQuiz(mode) {
+  const tenses = selectedTenses(), classes = selectedClasses();
+  if (!tenses.length || !classes.length) { alert("Pick at least one tense and one verb type."); return; }
+  const combos = allCombos(tenses, classes);
+  const lenVal = $("length").value;
+  const n = lenVal === "all" ? combos.length : Math.min(Number(lenVal), combos.length);
+  const picked = pickCombos(combos, n, mode || $("mode").value);
+  quiz = { questions: picked.map(buildQuestion), i: 0, results: [] };
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quiz.questions[quiz.i];
+  const t = TENSE_BY_ID[q.tense];
+  $("progress").textContent = "Question " + (quiz.i + 1) + " of " + quiz.questions.length;
+  const pts = quiz.results.reduce((a, r) => a + r.g.score, 0);
+  $("runningScore").textContent = quiz.results.length ? "Score so far: " + fmt(pts) + " / " + quiz.results.length : "";
+  const personTag = isImperative(q.tense) ? q.sub.es + " (" + q.sub.note + ")" : q.sub.es;
+  $("qTags").innerHTML =
+    '<span class="tag">' + esc(t.name) + '</span>' +
+    '<span class="tag person">' + esc(personTag) + '</span>' +
+    '<span class="tag">' + esc(q.verb.inf) + '</span>';
+  $("qEnglish").innerHTML = esc(q.parts.en[0]) + "<b>" + esc(q.parts.en[1]) + "</b>" + esc(q.parts.en[2]);
+  $("qPrompt").innerHTML = "Write the Spanish for the <b>highlighted</b> words (" + esc(q.verb.inf) + ", " + esc(personTag.split(" (")[0]) + ").";
+  $("answer").value = "";
+  $("answer").disabled = false;
+  $("feedback").className = "feedback hidden";
+  $("checkBtn").classList.remove("hidden");
+  $("skipBtn").classList.remove("hidden");
+  $("nextBtn").classList.add("hidden");
+  $("answer").focus();
+}
+
+function submitAnswer(skip) {
+  const q = quiz.questions[quiz.i];
+  const raw = skip ? "" : $("answer").value;
+  if (!skip && !raw.trim()) { $("answer").focus(); return; }
+  const g = grade(q, raw);
+  quiz.results.push({ q, answer: raw.trim(), g });
+
+  // save to all-time stats
+  const k = comboKey(q.tense, q.p, q.cls);
+  const st = store.stats[k] || (store.stats[k] = { n: 0, s: 0 });
+  st.n += 1; st.s += g.score;
+  saveStore();
+
+  const fb = $("feedback");
+  const correctList = q.answers.map(a => "<b>" + esc(a) + "</b>").join(" or ");
+  let html;
+  if (g.score === 1) { fb.className = "feedback good"; html = '<span class="good-t">✔ Correct!</span>'; if (q.answers.length > 1) html += " (Also accepted: " + correctList + ")"; }
+  else if (g.score > 0) { fb.className = "feedback partial"; html = '<span class="warn-t">≈ Almost (half point).</span> ' + esc(g.detail) + "<br>Correct: " + correctList; }
+  else { fb.className = "feedback bad"; html = '<span class="bad-t">✘ ' + (skip ? "Skipped." : "Not quite.") + "</span> " + esc(skip ? "" : g.detail) + "<br>Correct: " + correctList; }
+  html += '<div class="es">' + esc(spanishSentence(q, q.answers[0])) + "</div>";
+  if (g.score < 1) html += '<div class="tip">Rule: ' + esc(TENSE_BY_ID[q.tense].tip) + "</div>";
+  fb.innerHTML = html;
+
+  $("answer").disabled = true;
+  $("checkBtn").classList.add("hidden");
+  $("skipBtn").classList.add("hidden");
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").textContent = quiz.i === quiz.questions.length - 1 ? "See results" : "Next";
+  $("nextBtn").focus();
+}
+
+function nextQuestion() {
+  quiz.i += 1;
+  if (quiz.i >= quiz.questions.length) finishQuiz(); else renderQuestion();
+}
+
+/* =========================================================
+   9. RESULTS + WEAK-SPOT REPORT
+   ========================================================= */
+const fmt = x => (Math.round(x * 10) / 10).toString();
+const pct = (s, n) => n ? Math.round(100 * s / n) : 0;
+function barHtml(p) {
+  const color = p >= 80 ? "var(--good)" : p >= 50 ? "var(--warn)" : "var(--bad)";
+  return '<div class="bar"><span style="width:' + p + '%;background:' + color + '"></span></div>';
+}
+function groupBy(results, keyFn) {
+  const m = new Map();
+  for (const r of results) { const k = keyFn(r); const e = m.get(k) || { n: 0, s: 0 }; e.n++; e.s += r.g.score; m.set(k, e); }
+  return m;
+}
+function tableHtml(map, labelFn, order) {
+  const keys = order ? order.filter(k => map.has(k)) : [...map.keys()];
+  if (!keys.length) return '<p class="muted">Nothing yet.</p>';
+  return "<table><tr><th>Area</th><th>Score</th><th></th><th>%</th></tr>" + keys.map(k => {
+    const e = map.get(k), p = pct(e.s, e.n);
+    return "<tr><td>" + esc(labelFn(k)) + "</td><td>" + fmt(e.s) + " / " + e.n + "</td><td>" + barHtml(p) + "</td><td>" + p + "%</td></tr>";
+  }).join("") + "</table>";
+}
+function endingsTable(tenseId, cls) {
+  const sample = VERBS.find(x => x.cls === cls);
+  const rows = personsFor(tenseId).map(p => PERSON_NAMES[p] + ": " + conjugate(sample, tenseId, p).join(" / "));
+  return '<div class="endings">' + esc(sample.inf) + " → " + rows.map(esc).join("<br>") + "</div>";
+}
+
+function finishQuiz() {
+  const R = quiz.results;
+  if (!R.length) { show("setup"); renderSetupStats(); return; }
+  const total = R.reduce((a, r) => a + r.g.score, 0);
+  const p = pct(total, R.length);
+  store.quizzes.push({ date: new Date().toISOString(), n: R.length, s: total });
+  saveStore();
+
+  $("scoreBig").textContent = p + "%";
+  $("scoreText").textContent = fmt(total) + " out of " + R.length + " points. " +
+    (p >= 90 ? "Excellent: your conjugation is solid." : p >= 70 ? "Good, with a few areas to tighten up." : p >= 50 ? "Getting there; focus on the weak areas below." : "Plenty to practise; start with the top item below.");
+
+  const byTense = groupBy(R, r => r.q.tense);
+  const byPerson = groupBy(R, r => r.q.p);
+  const byClass = groupBy(R, r => r.q.cls);
+
+  // ---- weak areas: anything under 80%, worst first
+  const weak = [];
+  byTense.forEach((e, k) => { if (pct(e.s, e.n) < 80) weak.push({ kind: "tense", k, e }); });
+  byPerson.forEach((e, k) => { if (pct(e.s, e.n) < 80 && e.n >= 2) weak.push({ kind: "person", k, e }); });
+  byClass.forEach((e, k) => { if (pct(e.s, e.n) < 80 && e.n >= 2) weak.push({ kind: "class", k, e }); });
+  weak.sort((a, b) => a.e.s / a.e.n - b.e.s / b.e.n);
+
+  let wHtml = "";
+  if (!weak.length) wHtml = '<p class="good-t">No weak areas in this quiz. Try a longer quiz or add more tenses.</p>';
+  for (const w of weak) {
+    const p2 = pct(w.e.s, w.e.n);
+    if (w.kind === "tense") {
+      const t = TENSE_BY_ID[w.k];
+      const missedClasses = [...new Set(R.filter(r => r.q.tense === w.k && r.g.score < 1).map(r => r.q.cls))];
+      wHtml += '<div class="weak"><b>' + esc(t.name) + "</b>: " + fmt(w.e.s) + "/" + w.e.n + " (" + p2 + "%)" +
+        '<div class="tip">' + esc(t.tip) + "</div>" +
+        missedClasses.map(c => '<div style="margin-top:6px">' + endingsTable(w.k, c) + "</div>").join("") + "</div>";
+    } else if (w.kind === "person") {
+      wHtml += '<div class="weak"><b>Person: ' + esc(PERSON_NAMES[w.k]) + "</b>: " + fmt(w.e.s) + "/" + w.e.n + " (" + p2 + "%)" +
+        '<div class="tip">Practise the ' + esc(PERSON_NAMES[w.k]) + " form across every tense." +
+        (w.k === 4 ? " Vosotros endings: -áis/-éis/-ís (present), -asteis/-isteis (preterite), -abais/-íais (imperfect), -d (command)." : "") +
+        (w.k === 3 ? " Nosotros often carries an accent: hablábamos, comíamos, habláramos, comiéramos." : "") + "</div></div>";
+    } else {
+      wHtml += '<div class="weak"><b>-' + esc(w.k) + " verbs</b>: " + fmt(w.e.s) + "/" + w.e.n + " (" + p2 + "%)" +
+        '<div class="tip">Review the -' + esc(w.k) + " endings in each tense." + (w.k !== "ar" ? " Remember -er and -ir differ only in nosotros/vosotros of the present (-emos/-imos, -éis/-ís) and the vosotros command (-ed/-id)." : "") + "</div></div>";
+    }
+  }
+  $("weakAreas").innerHTML = wHtml;
+
+  // ---- mistake types
+  const mt = new Map();
+  R.filter(r => r.g.score < 1).forEach(r => mt.set(r.g.type, (mt.get(r.g.type) || 0) + 1));
+  const confusions = new Map();
+  R.filter(r => r.g.type === "tense").forEach(r => {
+    const k = TENSE_BY_ID[r.q.tense].name + " → you used " + TENSE_BY_ID[r.g.usedTense].name.toLowerCase();
+    confusions.set(k, (confusions.get(k) || 0) + 1);
+  });
+  let mHtml = mt.size ? "" : '<p class="good-t">No mistakes. ¡Perfecto!</p>';
+  [...mt.entries()].sort((a, b) => b[1] - a[1]).forEach(([type, count]) => {
+    mHtml += '<div class="weak"><b>' + esc(MISTAKE_LABELS[type]) + "</b> × " + count + '<div class="tip">' + esc(MISTAKE_TIPS[type]) + "</div></div>";
+  });
+  if (confusions.size) mHtml += "<h3>Tense mix-ups</h3><ul>" + [...confusions.entries()].map(([k, c]) => "<li>" + esc(k) + " × " + c + "</li>").join("") + "</ul>";
+  $("mistakeTypes").innerHTML = mHtml;
+
+  // ---- breakdown tables
+  $("byTense").innerHTML = tableHtml(byTense, k => TENSE_BY_ID[k].name, TENSES.map(t => t.id));
+  $("byPerson").innerHTML = tableHtml(byPerson, k => PERSON_NAMES[k], [0, 1, 2, 3, 4, 5]);
+  $("byClass").innerHTML = tableHtml(byClass, k => "-" + k + " verbs", CLASSES);
+
+  // ---- missed questions
+  const missed = R.filter(r => r.g.score < 1);
+  $("missed").innerHTML = missed.length ? "<table><tr><th>English</th><th>You wrote</th><th>Correct</th></tr>" + missed.map(r =>
+    "<tr><td>" + esc(r.q.parts.en.join("")) + '<div class="tip">' + esc(TENSE_BY_ID[r.q.tense].name) + " · " + esc(r.q.sub.es) + "</div></td><td class=\"bad-t\">" +
+    esc(r.answer || "—") + "</td><td><b>" + esc(r.q.answers.join(" / ")) + '</b><div class="tip">' + esc(spanishSentence(r.q, r.q.answers[0])) + "</div></td></tr>").join("") + "</table>"
+    : '<p class="good-t">None!</p>';
+
+  show("results");
+}
+
+/* =========================================================
+   10. SETUP SCREEN
+   ========================================================= */
+function renderSetup() {
+  let html = "", lastGroup = "";
+  for (const t of TENSES) {
+    if (t.group !== lastGroup) { html += '<div style="grid-column:1/-1;margin-top:6px" class="muted">' + esc(t.group) + "</div>"; lastGroup = t.group; }
+    html += '<label><input type="checkbox" value="' + t.id + '" checked> ' + esc(t.name) + "</label>";
+  }
+  $("tenseList").innerHTML = html;
+  $("classList").innerHTML = CLASSES.map(c => '<label><input type="checkbox" value="' + c + '" checked> -' + c + " verbs</label>").join(" &nbsp; ");
+  document.querySelectorAll("#tenseList input, #classList input").forEach(i => i.addEventListener("change", renderSetupStats));
+  renderSetupStats();
+}
+
+function renderSetupStats() {
+  const combos = allCombos(selectedTenses(), selectedClasses());
+  const covered = combos.filter(c => store.stats[comboKey(c.tense, c.p, c.cls)]).length;
+  $("coverageInfo").textContent = combos.length + " combinations selected (tense × person × verb type). You have practised " + covered + " of them.";
+
+  const keys = Object.keys(store.stats);
+  if (!keys.length) { $("overallStats").innerHTML = '<p class="muted">No quizzes yet. Your results will be saved in this browser.</p>'; return; }
+  const byTense = new Map(), byPerson = new Map();
+  let n = 0, s = 0;
+  for (const k of keys) {
+    const [t, p] = k.split("|"); const st = store.stats[k];
+    n += st.n; s += st.s;
+    const a = byTense.get(t) || { n: 0, s: 0 }; a.n += st.n; a.s += st.s; byTense.set(t, a);
+    const b = byPerson.get(+p) || { n: 0, s: 0 }; b.n += st.n; b.s += st.s; byPerson.set(+p, b);
+  }
+  $("overallStats").innerHTML = "<p>" + store.quizzes.length + " quizzes, " + n + " answers, " + pct(s, n) + "% overall.</p>" +
+    "<h3>By tense</h3>" + tableHtml(byTense, k => TENSE_BY_ID[k] ? TENSE_BY_ID[k].name : k, TENSES.map(t => t.id)) +
+    "<h3>By person</h3>" + tableHtml(byPerson, k => PERSON_NAMES[k], [0, 1, 2, 3, 4, 5]);
+}
+
+/* =========================================================
+   11. EVENTS
+   ========================================================= */
+$("accentBtns").innerHTML = ["á", "é", "í", "ó", "ú", "ñ", "ü"].map(c => '<button type="button" data-c="' + c + '">' + c + "</button>").join("");
+$("accentBtns").addEventListener("mousedown", e => e.preventDefault()); // keep focus in the input
+$("accentBtns").addEventListener("click", e => {
+  const c = e.target.dataset.c; if (!c) return;
+  const inp = $("answer"); if (inp.disabled) return;
+  const a = inp.selectionStart, b = inp.selectionEnd;
+  inp.value = inp.value.slice(0, a) + c + inp.value.slice(b);
+  inp.setSelectionRange(a + 1, a + 1); inp.focus();
+});
+$("answer").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAnswer(false); } });
+$("nextBtn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nextQuestion(); } });
+$("checkBtn").addEventListener("click", () => submitAnswer(false));
+$("skipBtn").addEventListener("click", () => submitAnswer(true));
+$("nextBtn").addEventListener("click", nextQuestion);
+$("quitBtn").addEventListener("click", () => { if (!$("nextBtn").classList.contains("hidden") || confirm("End the quiz now and see results for the questions answered so far?")) finishQuiz(); });
+$("startBtn").addEventListener("click", () => startQuiz());
+$("practiceWeakBtn").addEventListener("click", () => { $("mode").value = "weak"; startQuiz("weak"); });
+$("backBtn").addEventListener("click", () => { show("setup"); renderSetupStats(); });
+$("allTenses").addEventListener("click", () => { document.querySelectorAll("#tenseList input").forEach(i => i.checked = true); renderSetupStats(); });
+$("noTenses").addEventListener("click", () => { document.querySelectorAll("#tenseList input").forEach(i => i.checked = false); renderSetupStats(); });
+$("resetBtn").addEventListener("click", () => {
+  if (confirm("Delete all saved progress?")) { store = { stats: {}, quizzes: [] }; saveStore(); renderSetupStats(); }
+});
+
+renderSetup();
+</script>
+</body>
+</html>
