@@ -2,11 +2,41 @@
 
 A simple HTML web app, opened straight from your files in the browser, that quizzes you on Spanish verb conjugations, scores your answers and shows what to practise next.
 
+## Download and open
+
+1. On GitHub, press **Code**, then **Download ZIP**.
+2. Unzip it, keeping all the folders together.
+3. Double-click `index.html` to open it in Chrome or Edge. It needs no server.
+4. On the start screen, press **Choose save folder** to save your progress to a folder on your computer. When you reopen the quiz, press **Allow** once and your history loads. Without a folder, or in other browsers, progress is saved in the browser only.
+
 ## How to use
 
-1. Download `index.html` and double-click it to open it in your browser. It needs no internet connection or server.
-2. Choose the tenses and verb types (-ar, -er, -ir), then a quiz length and mode, and press **Start quiz**.
-3. Each question shows an English sentence with the verb highlighted. Type the Spanish form of that verb (the subject pronoun is optional). Accent buttons are under the input.
+1. Choose the tenses and verb types (-ar, -er, -ir), then a quiz length and mode, and press **Start quiz**.
+2. Each question shows an English sentence with the verb highlighted. Type the Spanish form of that verb (the subject pronoun is optional). Accent buttons are under the input.
+3. After each answer, dotted words in the Spanish sentence show their English meaning when you hover or tap them.
 4. At the end you get a score, your weakest tenses, persons and verb types with the ending tables to review, the kinds of mistakes you made, and every question you missed.
 
-It covers 15 tenses/moods × every person × -ar/-er/-ir (264 combinations). Your progress is saved in the browser, and **Practise my weak spots** picks more questions from the combinations you get wrong.
+It covers 15 tenses/moods × every person × -ar/-er/-ir (264 combinations). **Practise my weak spots** picks more questions from the combinations you get wrong.
+
+## Folder layout
+
+```
+index.html            the page; loads the files below in order
+css/style.css         all styles
+data/persons.js       persons, English subjects, command addressees
+data/verbs.js         the verb list (infinitive, English forms, example object)
+data/tenses.js        tenses, sentence templates and study tips
+data/vocabulary.js    Spanish words that get an English tooltip
+js/conjugation.js     conjugation engine (endings, haber, compound tenses)
+js/grading.js         answer checking and mistake types
+js/storage.js         progress saved in the browser
+js/quiz.js            building a quiz and the question screen
+js/results.js         results and weak-spot report
+js/setup.js           settings screen
+js/events.js          buttons and keyboard
+js/effects.js         animations, progress bar, streak, score ring
+js/tooltips.js        adds the vocabulary tooltips
+js/folder-save.js     saving progress to a folder you choose
+```
+
+The scripts are plain `<script src>` files (no modules), so the page works when opened straight from your files. Keep their order in `index.html`: data and engine first, then the screens, then the add-ons.

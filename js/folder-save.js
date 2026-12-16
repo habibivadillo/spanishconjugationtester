@@ -1,0 +1,76 @@
+"use strict";
+
+{
+  // Save progress to a file in a folder the learner picks (File System Access API).
+  // Browser storage stays as the fallback.
+  const FILE = "spanish-quiz-progress.json", DB = "spanishConjQuizFolder", el = id => document.getElementById(id);
+  const supported = "showDirectoryPicker" in window;
+  let dir = null, timer = null;
+
+  function idb(mode, fn) {
+    return new Promise((res, rej) => {
+      let r; try { r = indexedDB.open(DB, 1); } catch (e) { return rej(e); }
+      r.onupgradeneeded = () => r.result.createObjectStore("h");
+      r.onerror = () => rej(r.error);
+      r.onsuccess = () => { const tx = r.result.transaction("h", mode), q = fn(tx.objectStore("h")); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); };
+    });
+  }
+  const saveHandle = hd => idb("readwrite", s => s.put(hd, "dir")).catch(() => {});
+  const loadHandle = () => idb("readonly", s => s.get("dir")).catch(() => null);
+
+  function status(text, state, btn) {
+    el("saveStatus").textContent = text;
+    el("saveBox").className = "savebox" + (state ? " " + state : "");
+    if (btn === null) el("folderBtn").classList.add("hidden");
+    else { el("folderBtn").classList.remove("hidden"); el("folderBtn").textContent = btn || "Choose save folder"; }
+  }
+
+  async function writeFile() {
+    if (!dir) return;
+    try {
+      const fh = await dir.getFileHandle(FILE, { create: true }), w = await fh.createWritable();
+      await w.write(JSON.stringify(store, null, 2)); await w.close();
+      status("Saving to the folder \"" + dir.name + "\" (" + FILE + "). Last saved " + new Date().toLocaleTimeString() + ".", "on", "Change folder");
+    } catch (e) { status("Couldn't write to the folder \"" + dir.name + "\". Progress is still saved in this browser.", "wait", "Choose save folder"); }
+  }
+
+  async function useFolder(hd) {
+    dir = hd; await saveHandle(hd);
+    try {
+      const fh = await hd.getFileHandle(FILE);
+      const data = JSON.parse(await (await fh.getFile()).text());
+      if (data && data.stats && data.quizzes) { store = data; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} }
+    } catch { /* no file yet: start it from what this browser has */ }
+    renderSetupStats();
+    await writeFile();
+  }
+
+  const base = saveStore;
+  saveStore = function () { base(); if (dir) { clearTimeout(timer); timer = setTimeout(writeFile, 300); } };
+
+  el("folderBtn").addEventListener("click", async () => {
+    if (!supported) return;
+    try {
+      const pending = !dir && (await loadHandle());
+      if (pending && el("folderBtn").textContent.startsWith("Allow")) {
+        if ((await pending.requestPermission({ mode: "readwrite" })) === "granted") return useFolder(pending);
+      }
+      const hd = await window.showDirectoryPicker({ id: "spanish-quiz", mode: "readwrite" });
+      await useFolder(hd);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      status("Folder saving isn't allowed here. Download the quiz file and open it in Chrome or Edge to save to a folder. Progress is saved in this browser for now.", "wait", null);
+    }
+  });
+
+  (async () => {
+    if (!supported) return status("This browser can't save to a folder, so progress is saved in this browser only. Use Chrome or Edge for folder saving.", "", null);
+    const hd = await loadHandle();
+    if (!hd) return;
+    try {
+      const perm = await hd.queryPermission({ mode: "readwrite" });
+      if (perm === "granted") return useFolder(hd);
+      status("Your save folder is \"" + hd.name + "\". Allow it once to load your history.", "wait", "Allow \"" + hd.name + "\"");
+    } catch { status("Progress is saved in this browser only.", "", "Choose save folder"); }
+  })();
+}
