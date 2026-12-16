@@ -1,0 +1,64 @@
+"use strict";
+// Mic button: answer by speaking Spanish (Web Speech API, works in Chrome and Edge, needs internet).
+// Speech fills the answer box; Enter or the mic again checks it. Grading is unchanged.
+{
+  const el = id => document.getElementById(id);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = el("micBtn"), note = el("voiceNote"), box = el("answer");
+  let rec = null, listening = false, fromVoice = false;
+
+  const say = (text, err) => { note.textContent = text; note.classList.toggle("err", !!err); };
+  const clean = s => s.toLowerCase().replace(/^[\s¡¿"'.,;:!?]+|[\s"'.,;:!?]+$/g, "").replace(/\s+/g, " ");
+  function setState(s) { mic.classList.remove("listening", "ready"); if (s) mic.classList.add(s); }
+
+  if (!SR) {
+    mic.classList.add("hidden");
+    say("Voice answers work in Chrome or Edge. In this browser, type your answer.");
+  } else {
+    const ERRORS = {
+      "not-allowed": "The microphone is blocked. Allow it for this page from the icon in Chrome's address bar, then try again.",
+      "service-not-allowed": "Speech recognition isn't allowed here. Allow the microphone for this page, then try again.",
+      "network": "Speech recognition needs an internet connection. Check you're online, or type your answer.",
+      "audio-capture": "No microphone was found. Plug one in, or type your answer.",
+      "no-speech": "I didn't hear anything. Press the mic and try again.",
+      "language-not-supported": "Spanish speech recognition isn't available in this browser."
+    };
+
+    function start() {
+      if (box.disabled) return;
+      try {
+        rec = new SR();
+        rec.lang = "es-ES"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+        rec.onstart = () => { listening = true; setState("listening"); note.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span>'; note.append("Listening… say the Spanish form."); note.classList.remove("err"); };
+        rec.onresult = e => {
+          let text = "", final = false;
+          for (const r of e.results) { text += r[0].transcript; if (r.isFinal) final = true; }
+          box.value = clean(text); box.classList.toggle("interim", !final);
+          if (final) {
+            fromVoice = !!box.value;
+            box.classList.remove("interim");
+            if (fromVoice) say("Heard \"" + box.value + "\". Press Enter or the green button to check, or Esc to say it again.");
+          }
+        };
+        rec.onerror = e => { listening = false; setState(""); box.classList.remove("interim"); if (e.error !== "aborted") say(ERRORS[e.error] || "Voice input stopped (" + e.error + "). Try again, or type your answer.", true); };
+        rec.onend = () => { listening = false; box.classList.remove("interim"); setState(fromVoice && box.value && !box.disabled ? "ready" : ""); if (!fromVoice && note.textContent.startsWith("Listening")) say("I didn't catch that. Press the mic and try again."); };
+        fromVoice = false; box.value = "";
+        rec.start();
+      } catch (err) { setState(""); say("Couldn't start the microphone. Try again, or type your answer.", true); }
+    }
+    function stop() { try { rec && rec.stop(); } catch {} }
+    function reset() { stop(); fromVoice = false; listening = false; setState(""); say(""); mic.disabled = false; }
+
+    mic.addEventListener("click", () => {
+      if (listening) return stop();
+      if (fromVoice && box.value && !box.disabled) { reset(); return submitAnswer(false); }
+      start();
+    });
+    box.addEventListener("input", () => { if (fromVoice) { fromVoice = false; setState(""); say(""); } });
+    box.addEventListener("keydown", e => { if (e.key === "Escape" && !box.disabled) { e.preventDefault(); reset(); start(); } });
+
+    const r0 = renderQuestion, s0 = submitAnswer;
+    renderQuestion = function () { reset(); r0(); };
+    submitAnswer = function (skip) { stop(); s0(skip); if (box.disabled) { fromVoice = false; setState(""); mic.disabled = true; say(""); } };
+  }
+}

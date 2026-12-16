@@ -130,3 +130,28 @@ select{transition:border-color .15s}select:hover{border-color:var(--accent)}
 .savebox.on .dot{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
 .savebox.wait .dot{background:var(--warn)}
 #saveStatus{flex:1 1 260px}
+
+/* --- mic button for spoken answers --- */
+.answer-row{display:flex;gap:10px;align-items:stretch}
+.answer-row input[type=text]{flex:1}
+.mic{position:relative;flex:none;width:58px;min-height:58px;padding:0;border-radius:14px;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);color:var(--accent)}
+.mic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;grid-area:1/1}
+.mic .i-mic rect{fill:currentColor;stroke:none}
+.mic .i-ok{display:none}
+.mic.ready{background:var(--good);border-color:var(--good);color:#fff}
+.mic.ready .i-mic{display:none}.mic.ready .i-ok{display:block}
+.mic.listening{background:var(--red);border-color:var(--red);color:#fff}
+.mic.listening::before,.mic.listening::after{content:"";position:absolute;inset:-2px;border-radius:16px;border:2px solid var(--red);animation:ripple 1.4s ease-out infinite;pointer-events:none}
+.mic.listening::after{animation-delay:.7s}
+@keyframes ripple{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
+.mic.listening .i-mic{animation:breathe 1s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(.86)}}
+.mic:disabled{opacity:.4}
+input[type=text].interim{color:var(--muted);font-style:italic}
+.voice-note{font-size:14px;color:var(--muted);min-height:1.3em;margin-top:6px}
+.voice-note.err{color:var(--bad)}
+.voice-note .bars{display:inline-flex;gap:3px;align-items:end;height:14px;margin-right:8px;vertical-align:-2px}
+.voice-note .bars i{width:3px;height:100%;background:var(--red);border-radius:2px;animation:eq .9s ease-in-out infinite}
+.voice-note .bars i:nth-child(2){animation-delay:.15s}.voice-note .bars i:nth-child(3){animation-delay:.3s}.voice-note .bars i:nth-child(4){animation-delay:.45s}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.mic.listening::before,.mic.listening::after,.mic .i-mic,.voice-note .bars i{animation:none !important}}

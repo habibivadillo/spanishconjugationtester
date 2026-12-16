@@ -77,7 +77,14 @@
       <div class="tags" id="qTags"></div>
       <div class="english" id="qEnglish"></div>
       <div class="prompt" id="qPrompt"></div>
-      <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the Spanish verb form…">
+      <div class="answer-row">
+        <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type or say the Spanish verb form…">
+        <button type="button" id="micBtn" class="mic" aria-label="Answer by speaking (Spanish)" title="Answer by speaking (Spanish)">
+          <svg class="i-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>
+          <svg class="i-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </button>
+      </div>
+      <div class="voice-note" id="voiceNote" aria-live="polite"></div>
       <div class="accents row" id="accentBtns"></div>
       <div class="row">
         <button class="primary" id="checkBtn">Check</button>
@@ -139,5 +146,6 @@
 <script src="js/effects.js"></script>
 <script src="js/tooltips.js"></script>
 <script src="js/folder-save.js"></script>
+<script src="js/voice.js"></script>
 </body>
 </html>
