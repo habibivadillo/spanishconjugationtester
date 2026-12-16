@@ -43,4 +43,4 @@ js/voice.js           mic button for spoken answers
 js/keyboard.js        keyboard-only flow and key hints
 ```
 
-The scripts are plain `<script src>` files (no modules), so the page works when opened straight from your files. Keep their order in `index.html`: data and engine first, then the screens, then the add-ons.
+The scripts are plain `<script src>` files (no modules), so the page works when opened straight from your files. Keep their order in `index.html`: data and engine first, then the screens, then the add-ons. When you change a file, bump the `?v=` number on its tag in `index.html` so the browser loads the new copy instead of an old cached one.
