@@ -18,6 +18,12 @@
     if (!last) return;
     node.innerHTML = out + escH(text.slice(last)); node.dataset.gl = "1";
   }
+  // On touch screens, a tap shows a word's meaning and a tap elsewhere hides it.
+  document.addEventListener("click", e => {
+    const g = e.target.closest && e.target.closest(".gl");
+    document.querySelectorAll(".gl.on").forEach(x => { if (x !== g) x.classList.remove("on"); });
+    if (g) g.classList.toggle("on");
+  });
   const el = id => document.getElementById(id);
   const s0 = submitAnswer, f0 = finishQuiz;
   submitAnswer = function (skip) {

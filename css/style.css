@@ -8,6 +8,7 @@
   --goodbg:light-dark(#e9f6ee,#14301f);--badbg:light-dark(#fdeced,#3a1719);--warnbg:light-dark(#fff5dc,#3a2c0c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
 .hero{background:linear-gradient(135deg,var(--red) 0%,var(--red2) 100%);color:#fff;padding:36px 16px 72px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:var(--sun);opacity:.9}
@@ -100,15 +101,15 @@ input[type=text].no{border-color:var(--bad);background:var(--badbg)}
 .ring .val{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
 .ring .big{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,8vw,46px)}
 .score-copy h2{margin:0 0 6px;font-size:clamp(22px,4vw,28px)}
-#setup label:has(input[type=checkbox]){border:1px solid var(--line);border-radius:12px;padding:8px 12px;transition:border-color .15s,background .15s}
-#setup label:has(input:checked){border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 7%,var(--card))}
+#classList label{border:1px solid var(--line);border-radius:12px;padding:8px 12px;transition:border-color .15s,background .15s}
+#classList label:has(input:checked){border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 7%,var(--card))}
 #classList{gap:8px}
 .dlg:not(.hidden) .dlg-box{animation:rise .25s ease-out}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 
 /* --- hover lift on everything you can press --- */
 button,label:has(input),.tag,.gl{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,background .15s,border-color .15s}
-button:not(:disabled):hover,#setup label:has(input):hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(120,20,30,.55)}
+button:not(:disabled):hover,#classList label:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(120,20,30,.55)}
 button.primary:not(:disabled):hover{box-shadow:0 10px 22px -10px var(--red)}
 .accents button:hover{transform:translateY(-3px) scale(1.06)}
 .tag:hover{transform:translateY(-1px)}
@@ -192,3 +193,128 @@ label:has(input:focus-visible){outline:3px solid var(--sun);outline-offset:2px}
 .save-help p{margin:10px 0}
 .save-help ol{margin:10px 0;padding-left:22px}
 .save-help li{margin:6px 0}
+
+/* Landing page: version line under the Start button */
+.start-card .app-version{font-size:13px;margin:14px 0 0}
+#reviewWrap + .app-version{margin-top:10px}
+.gl.on{background:color-mix(in srgb,var(--sun) 25%,transparent);border-radius:4px}
+.gl.on::after{opacity:1;transform:translate(-50%,0)}.gl.on::before{opacity:1}
+
+/* =========================================================
+   Touch screens: no sticky hover lift, no keyboard-only hints
+   ========================================================= */
+button,select,label,a,summary,.gl{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (hover:none){
+  button:not(:disabled):hover,#classList label:hover,button.primary:not(:disabled):hover,.accents button:hover,.tag:hover,.weak:hover,.cta:hover{transform:none;box-shadow:none}
+  .cta:hover{box-shadow:0 14px 34px -10px rgba(184,21,47,.65),0 0 0 6px color-mix(in srgb,var(--sun) 45%,transparent)}
+  .cta:hover .cta-arrow{transform:none}
+  button:hover{border-color:var(--line)}button.primary:hover{background:var(--red);border-color:var(--red)}
+  select:hover{border-color:var(--line)}tr:hover td{background:none}
+  .gl:hover::after,.gl:hover::before,.gl:focus:not(.on)::after,.gl:focus:not(.on)::before{opacity:0}.gl.on::after,.gl.on::before{opacity:1}
+  button:not(:disabled):active{transform:scale(.97)}
+  .accents button:active{background:var(--soft)}
+}
+@media (hover:none) and (pointer:coarse){ #keyHint{display:none} button:focus-visible{outline:none} }
+
+/* =========================================================
+   Phones (sized for a standard iPhone, about 390 px wide)
+   ========================================================= */
+@media (max-width:600px){
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+
+  /* Header */
+  .hero{padding:calc(26px + env(safe-area-inset-top)) 20px 66px}
+  .hero h1{font-size:34px;max-width:9ch;margin-bottom:12px}
+  .hero p{font-size:15.5px;line-height:1.5;max-width:30ch}
+  .hero::after{width:170px;height:170px;right:-56px;top:-56px}
+  .hero::before{font-size:96px;right:16px;top:4px}
+  .hero,.hero::after,.hero::before,.hero h1{transition:padding .3s,width .3s,height .3s,font-size .3s,top .3s,right .3s}
+  /* During a quiz or on results the header shrinks so the question sits higher */
+  body:is([data-screen=choose],[data-screen=quiz],[data-screen=results]) .hero{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:58px}
+  body:is([data-screen=choose],[data-screen=quiz],[data-screen=results]) .hero h1{font-size:20px;max-width:none;margin:0}
+  body:is([data-screen=choose],[data-screen=quiz],[data-screen=results]) .hero p{display:none}
+  body:is([data-screen=choose],[data-screen=quiz],[data-screen=results]) .hero::after{width:110px;height:110px;right:-40px;top:-46px}
+  body:is([data-screen=choose],[data-screen=quiz],[data-screen=results]) .hero::before{font-size:56px;right:12px;top:2px}
+
+  main{padding:0 12px calc(56px + env(safe-area-inset-bottom));margin-top:-42px}
+  .card{border-radius:20px;padding:20px 18px;margin-bottom:14px}
+  h2{font-size:19px;margin:24px 0 8px}
+
+  /* Landing */
+  .start-card{padding:30px 18px 26px}
+  .cta{width:100%;justify-content:center;font-size:26px;padding:22px 20px;gap:12px}
+  .start-card p{margin-top:20px}
+  .review-link{display:inline-block;padding:8px 6px}
+  #overallCard .row button,#saveBox button{width:100%}
+  #saveStatus{flex:1 1 0;font-size:15px}
+  #saveBox button{flex-basis:100%}
+  .save-help{padding:12px 14px}
+  .save-help summary{padding:4px 0}
+
+  /* Choose screen */
+  #classList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #classList label{justify-content:center;min-height:48px;padding:8px 4px;gap:6px;font-size:14.5px;flex-wrap:nowrap !important;white-space:nowrap}
+  #classList input[type=checkbox]{flex:none}
+  .row.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tense-grid{grid-template-columns:1fr;gap:2px;margin-top:6px}
+  .tense-grid label{min-height:44px;padding:8px 2px;gap:12px}
+  .tense-grid input[type=checkbox]{width:20px;height:20px;flex:none}
+  #choose .row:has(select) label{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;font-weight:500}
+  #choose .row:has(#length){gap:14px}
+  select{width:100%;min-height:48px;padding:10px 40px 10px 12px;-webkit-appearance:none;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);
+    background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
+  #coverageInfo{font-size:14px}
+  .choose-actions{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+  .choose-actions button{min-height:52px}
+
+  /* Quiz */
+  .tags{margin:10px 0 12px}
+  .english{font-size:22px;overflow-wrap:break-word}
+  .prompt{font-size:15px;margin:6px 0 12px}
+  .answer-row{gap:8px}
+  .voice-note{margin-top:4px;min-height:0}
+  .voice-note:empty{display:none}
+  input[type=text]{font-size:20px;padding:13px 14px;min-height:56px}
+  input[type=text]::placeholder{font-size:16px}
+  .mic{width:56px;min-height:56px}
+  .accents{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+  .accents button{min-width:0;min-height:46px;padding:0;font-size:20px}
+  .quiz-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .quiz-actions button{min-height:52px;padding:10px 12px}
+  #nextBtn{grid-column:1/-1}
+  #quitBtn{grid-column:1/-1;margin-left:0 !important;min-height:44px;background:none;border-color:transparent;color:var(--muted);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+  .feedback{padding:14px}
+  .glhint{font-size:13px}
+  .gl::after{white-space:normal;width:max-content;max-width:min(220px,70vw);text-align:center}
+
+  /* Results */
+  .score-wrap{flex-direction:column;text-align:center;gap:12px}
+  .ring{width:150px}
+  table{font-size:14px}
+  th,td{padding:8px 6px}
+  .bar{min-width:44px}
+  td:last-child,th:last-child{white-space:nowrap}
+  .weak{padding:10px 12px}
+  .endings{font-size:13px}
+  /* Missed questions: one small card per question instead of a wide table */
+  table.stack tr:first-child{display:none}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{border:1px solid var(--line);border-radius:14px;padding:6px 12px;margin:0 0 10px;background:var(--soft)}
+  table.stack td{border:0;padding:6px 0;white-space:normal}
+  table.stack td + td{border-top:1px solid var(--line)}
+  table.stack td::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  table.stack tr:hover td{background:none}
+  .results-actions{display:grid;grid-template-columns:1fr;gap:10px}
+  .results-actions button{min-height:52px}
+
+  /* Dialog: sits above the home bar, buttons side by side */
+  .dlg{align-items:end;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  .dlg-box{border-radius:22px;padding:22px 20px 18px}
+  .dlg-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dlg-actions button{min-height:50px}
+  .dlg-actions:has(.hidden) button{grid-column:1/-1}
+
+  /* Version tag: smaller, faint, clear of the home bar */
+  #versionTag{font-size:10px;padding:2px 7px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));opacity:.7}
+}

@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b8152f">
+<meta name="format-detection" content="telephone=no">
 <title>Spanish conjugation quiz</title>
 <meta name="claude:search" content="A Spanish verb conjugation quiz. You type the Spanish form of a highlighted English verb across fifteen tenses and all persons, then get a score, a breakdown by tense and person, and tips on your weak spots. Red and saffron design with an accent keyboard. Also called a Spanish verb drill or conjugation tester.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261217b">
+<link rel="stylesheet" href="css/style.css?v=20261217c">
 </head>
 <body>
 <header class="hero"><div class="hero-in">
@@ -20,13 +22,8 @@
   <section id="setup">
     <div class="card start-card">
       <button class="cta" id="startBtn">Start the quiz <span class="cta-arrow" aria-hidden="true">→</span></button>
-      <p><a href="#overallCard" class="review-link" id="reviewBtn">Review your saved progress</a></p>
-    </div>
-
-    <div class="card">
-      <h2 style="margin-top:0">Verb types</h2>
-      <div class="row" id="classList"></div>
-      <p class="muted" id="appVersion" style="font-size:13px;margin:12px 0 0"></p>
+      <p id="reviewWrap" class="hidden"><a href="#overallCard" class="review-link" id="reviewBtn">Review your saved progress</a></p>
+      <p class="muted app-version" id="appVersion"></p>
     </div>
 
     <div class="card">
@@ -62,9 +59,13 @@
   <!-- ============ CHOOSE SCREEN (first step after Start) ============ -->
   <section id="choose" class="hidden">
     <div class="card">
-      <h2 style="margin-top:0">These are the tenses you can practise</h2>
+      <h2 style="margin-top:0">Verb types</h2>
+      <p class="muted" style="margin:0">Which kinds of verbs do you want in the quiz?</p>
+      <div class="row" id="classList" style="margin-top:12px"></div>
+
+      <h2>These are the tenses you can practise</h2>
       <p class="muted" style="margin:0">Which ones do you want to practise?</p>
-      <div class="row" style="margin-top:12px">
+      <div class="row pair" style="margin-top:12px">
         <button type="button" id="allTenses">Select all</button>
         <button type="button" id="noTenses">Select none</button>
       </div>
@@ -88,7 +89,7 @@
         </label>
       </div>
       <p class="muted" id="coverageInfo"></p>
-      <div class="row">
+      <div class="row choose-actions">
         <button class="primary" id="beginBtn">Begin quiz</button>
         <button type="button" id="chooseBackBtn">Back</button>
       </div>
@@ -108,7 +109,7 @@
       <div class="english" id="qEnglish"></div>
       <div class="prompt" id="qPrompt"></div>
       <div class="answer-row">
-        <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type or say the Spanish verb form…">
+        <input type="text" id="answer" lang="es" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Type or say the Spanish verb form…">
         <button type="button" id="micBtn" class="mic" aria-label="Answer by speaking (Spanish)" title="Answer by speaking (Spanish)">
           <svg class="i-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>
           <svg class="i-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -116,7 +117,7 @@
       </div>
       <div class="voice-note" id="voiceNote" aria-live="polite"></div>
       <div class="accents row" id="accentBtns"></div>
-      <div class="row">
+      <div class="row quiz-actions">
         <button class="primary" id="checkBtn">Check</button>
         <button id="skipBtn">I don't know</button>
         <button class="primary hidden" id="nextBtn">Next</button>
@@ -154,30 +155,31 @@
       <h2 style="margin-top:0">Questions you missed</h2>
       <div id="missed"></div>
     </div>
-    <div class="row">
+    <div class="row results-actions">
       <button class="primary" id="practiceWeakBtn">Practise my weak spots</button>
       <button id="backBtn">Back to settings</button>
     </div>
   </section>
 </main>
-<div id="dlg" class="dlg hidden" role="dialog" aria-modal="true"><div class="dlg-box"><p id="dlgMsg"></p><div class="row"><button class="primary" id="dlgYes">OK</button><button id="dlgNo">Cancel</button></div></div></div>
+<div id="dlg" class="dlg hidden" role="dialog" aria-modal="true"><div class="dlg-box"><p id="dlgMsg"></p><div class="row dlg-actions"><button class="primary" id="dlgYes">OK</button><button id="dlgNo">Cancel</button></div></div></div>
 
-<script src="data/persons.js?v=20261217b"></script>
-<script src="data/verbs.js?v=20261217b"></script>
-<script src="js/conjugation.js?v=20261217b"></script>
-<script src="data/tenses.js?v=20261217b"></script>
-<script src="js/grading.js?v=20261217b"></script>
-<script src="js/storage.js?v=20261217b"></script>
-<script src="js/quiz.js?v=20261217b"></script>
-<script src="js/results.js?v=20261217b"></script>
-<script src="js/setup.js?v=20261217b"></script>
-<script src="js/events.js?v=20261217b"></script>
-<script src="data/vocabulary.js?v=20261217b"></script>
-<script src="js/effects.js?v=20261217b"></script>
-<script src="js/tooltips.js?v=20261217b"></script>
-<script src="js/folder-save.js?v=20261217b"></script>
-<script src="js/voice.js?v=20261217b"></script>
-<script src="js/keyboard.js?v=20261217b"></script>
-<script src="js/version.js?v=20261217b"></script>
+<script src="data/persons.js?v=20261217c"></script>
+<script src="data/verbs.js?v=20261217c"></script>
+<script src="js/conjugation.js?v=20261217c"></script>
+<script src="data/tenses.js?v=20261217c"></script>
+<script src="js/grading.js?v=20261217c"></script>
+<script src="js/storage.js?v=20261217c"></script>
+<script src="js/quiz.js?v=20261217c"></script>
+<script src="js/results.js?v=20261217c"></script>
+<script src="js/setup.js?v=20261217c"></script>
+<script src="js/events.js?v=20261217c"></script>
+<script src="data/vocabulary.js?v=20261217c"></script>
+<script src="js/effects.js?v=20261217c"></script>
+<script src="js/tooltips.js?v=20261217c"></script>
+<script src="js/folder-save.js?v=20261217c"></script>
+<script src="js/voice.js?v=20261217c"></script>
+<script src="js/keyboard.js?v=20261217c"></script>
+<script src="js/version.js?v=20261217c"></script>
+<script src="js/mobile.js?v=20261217c"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   const mic = el("micBtn"), note = el("voiceNote"), box = el("answer");
   let rec = null, listening = false, fromVoice = false;
   // Shown on the settings screen, so you can tell the newest files loaded.
-  const v = el("appVersion"); if (v) v.textContent = "Version 2026-12-17b" + (SR ? " · voice and keyboard ready" : " · typing only in this browser");
+  const v = el("appVersion"); if (v) v.textContent = "Version 2026-12-17c" + (SR ? " · voice and keyboard ready" : " · typing only in this browser");
 
   const say = (text, err) => { note.textContent = text; note.classList.toggle("err", !!err); };
   const clean = s => s.toLowerCase().replace(/^[\s¡¿"'.,;:!?]+|[\s"'.,;:!?]+$/g, "").replace(/\s+/g, " ");
@@ -26,12 +26,16 @@
       "language-not-supported": "Spanish speech recognition isn't available in this browser."
     };
 
+    // On a phone there is no Enter or Esc key, so the hints talk about tapping.
+    const touch = matchMedia("(pointer: coarse)").matches;
+    if (touch) ERRORS["not-allowed"] = "The microphone is blocked. Allow it for this site in your browser's settings, then try again.";
+
     function start() {
       if (box.disabled) return;
       try {
         rec = new SR();
         rec.lang = "es-ES"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-        rec.onstart = () => { listening = true; setState("listening"); note.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span>'; note.append("Listening… say the Spanish form. Enter stops, Esc cancels."); note.classList.remove("err"); };
+        rec.onstart = () => { listening = true; setState("listening"); note.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span>'; note.append(touch ? "Listening… say the Spanish form. Tap the mic to stop." : "Listening… say the Spanish form. Enter stops, Esc cancels."); note.classList.remove("err"); };
         rec.onresult = e => {
           let text = "", final = false;
           for (const r of e.results) { text += r[0].transcript; if (r.isFinal) final = true; }
@@ -39,11 +43,11 @@
           if (final) {
             fromVoice = !!box.value;
             box.classList.remove("interim");
-            if (fromVoice) say("Heard \"" + box.value + "\". Press Enter to check, or Esc to clear it.");
+            if (fromVoice) say("Heard \"" + box.value + "\". " + (touch ? "Tap the green tick or Check to check it." : "Press Enter to check, or Esc to clear it."));
           }
         };
         rec.onerror = e => { listening = false; setState(""); box.classList.remove("interim"); if (e.error !== "aborted") say(ERRORS[e.error] || "Voice input stopped (" + e.error + "). Try again, or type your answer.", true); };
-        rec.onend = () => { listening = false; box.classList.remove("interim"); setState(fromVoice && box.value && !box.disabled ? "ready" : ""); if (!fromVoice && note.textContent.startsWith("Listening")) say("I didn't catch that. Press Enter to try again."); };
+        rec.onend = () => { listening = false; box.classList.remove("interim"); setState(fromVoice && box.value && !box.disabled ? "ready" : ""); if (!fromVoice && note.textContent.startsWith("Listening")) say(touch ? "I didn't catch that. Tap the mic to try again." : "I didn't catch that. Press Enter to try again."); };
         fromVoice = false; box.value = "";
         rec.start();
       } catch (err) { setState(""); say("Couldn't start the microphone. Try again, or type your answer.", true); }

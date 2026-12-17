@@ -5,6 +5,7 @@
   // Browser storage stays as the fallback.
   const FILE = "spanish-quiz-progress.json", DB = "spanishConjQuizFolder", el = id => document.getElementById(id);
   const supported = "showDirectoryPicker" in window;
+  const phone = matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0;
   let dir = null, timer = null;
 
   function idb(mode, fn) {
@@ -51,7 +52,7 @@
   saveStore = function () { base(); if (dir) { clearTimeout(timer); timer = setTimeout(writeFile, 300); } };
 
   el("folderBtn").addEventListener("click", async () => {
-    if (!supported) return;
+    if (!supported || phone) return;
     try {
       const pending = !dir && (await loadHandle());
       if (pending && el("folderBtn").textContent.startsWith("Allow")) {
@@ -66,6 +67,15 @@
   });
 
   (async () => {
+    if (phone) {
+      // Phones can't save to a folder, so say so plainly instead of showing a button that can't work.
+      const sum = document.querySelector("#saveHelp summary");
+      if (sum) sum.textContent = "Saving on a phone";
+      el("saveHelp").open = false;
+      el("saveHelpSteps").innerHTML = "<p>Phones can't save to a folder, so your progress is kept in this browser on this phone. If you clear your browsing data, it's gone.</p>" +
+        "<p>To keep a copy in a folder, open the quiz in <b>Chrome</b> or <b>Edge</b> on a computer.</p>";
+      return status("On a phone, your progress is saved in this browser.", "", null);
+    }
     if (!supported) {
       el("saveHelpSteps").innerHTML = "<p>This browser can't save to a folder, so your progress is kept in this browser only. If you clear your browsing data, it's gone.</p>" +
         "<p>To keep your progress in a folder on your computer, open the quiz in <b>Chrome</b> or <b>Edge</b>. This box will then show you how to pick the folder, step by step.</p>";

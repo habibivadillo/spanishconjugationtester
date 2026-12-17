@@ -95,9 +95,9 @@ function finishQuiz() {
 
   // ---- missed questions
   const missed = R.filter(r => r.g.score < 1);
-  $("missed").innerHTML = missed.length ? "<table><tr><th>English</th><th>You wrote</th><th>Correct</th></tr>" + missed.map(r =>
-    "<tr><td>" + esc(r.q.parts.en.join("")) + '<div class="tip">' + esc(TENSE_BY_ID[r.q.tense].name) + " · " + esc(r.q.sub.es) + "</div></td><td class=\"bad-t\">" +
-    esc(r.answer || "—") + "</td><td><b>" + esc(r.q.answers.join(" / ")) + '</b><div class="tip">' + esc(spanishSentence(r.q, r.q.answers[0])) + "</div></td></tr>").join("") + "</table>"
+  $("missed").innerHTML = missed.length ? "<table class=\"stack\"><tr><th>English</th><th>You wrote</th><th>Correct</th></tr>" + missed.map(r =>
+    "<tr><td data-label=\"English\">" + esc(r.q.parts.en.join("")) + '<div class="tip">' + esc(TENSE_BY_ID[r.q.tense].name) + " · " + esc(r.q.sub.es) + "</div></td><td class=\"bad-t\" data-label=\"You wrote\">" +
+    esc(r.answer || "—") + "</td><td data-label=\"Correct\"><b>" + esc(r.q.answers.join(" / ")) + '</b><div class="tip">' + esc(spanishSentence(r.q, r.q.answers[0])) + "</div></td></tr>").join("") + "</table>"
     : '<p class="good-t">None!</p>';
 
   show("results");

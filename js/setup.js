@@ -10,7 +10,7 @@ function renderSetup() {
     html += '<label><input type="checkbox" value="' + t.id + '" checked> ' + esc(t.name) + "</label>";
   }
   $("tenseList").innerHTML = html;
-  $("classList").innerHTML = CLASSES.map(c => '<label><input type="checkbox" value="' + c + '" checked> -' + c + " verbs</label>").join(" &nbsp; ");
+  $("classList").innerHTML = CLASSES.map(c => '<label><input type="checkbox" value="' + c + '" checked> -' + c + " verbs</label>").join("");
   document.querySelectorAll("#tenseList input, #classList input").forEach(i => i.addEventListener("change", renderSetupStats));
   renderSetupStats();
 }
@@ -21,6 +21,8 @@ function renderSetupStats() {
   $("coverageInfo").textContent = combos.length + " combinations selected (tense × person × verb type). You have practised " + covered + " of them.";
 
   const keys = Object.keys(store.stats);
+  // Only offer "Review your saved progress" once there is some.
+  $("reviewWrap").classList.toggle("hidden", !keys.length && !store.quizzes.length);
   if (!keys.length) { $("overallStats").innerHTML = '<p class="muted">No quizzes yet. Your results will be saved in this browser.</p>'; return; }
   const byTense = new Map(), byPerson = new Map();
   let n = 0, s = 0;
