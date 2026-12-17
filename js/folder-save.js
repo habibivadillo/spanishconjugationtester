@@ -72,7 +72,7 @@
       const sum = document.querySelector("#saveHelp summary");
       if (sum) sum.textContent = "Saving on a phone";
       el("saveHelp").open = false;
-      el("saveHelpSteps").innerHTML = "<p>Phones can't save to a folder, so your progress is kept in this browser on this phone. It stays when the quiz is updated.</p>" +
+      el("saveHelpSteps").innerHTML = "<p>Phones can't save to a folder, so your progress is kept in this browser on this phone.</p>" +
         "<p>It can be erased if you clear your browser's website data. On an iPhone, in Safari or Chrome, it may also be cleared if you don't open the quiz for about a week. " +
         "Adding the quiz to your <b>Home Screen</b> helps keep it: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>" +
         "<p class=\"muted\">To keep a copy in a folder, open the quiz in <b>Chrome</b> or <b>Edge</b> on a computer.</p>";
