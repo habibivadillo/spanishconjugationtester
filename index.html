@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A Spanish verb conjugation quiz. You type the Spanish form of a highlighted English verb across fifteen tenses and all persons, then get a score, a breakdown by tense and person, and tips on your weak spots. Red and saffron design with an accent keyboard. Also called a Spanish verb drill or conjugation tester.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261217a">
+<link rel="stylesheet" href="css/style.css?v=20261217b">
 </head>
 <body>
 <header class="hero"><div class="hero-in">
@@ -33,6 +33,21 @@
       <h2 style="margin-top:0">Where your progress is saved</h2>
       <div class="savebox" id="saveBox"><span class="dot"></span><span id="saveStatus">Progress is saved in this browser only.</span>
         <button type="button" id="folderBtn">Choose save folder</button></div>
+      <details class="save-help" id="saveHelp" open>
+        <summary>How to save your progress to a folder</summary>
+        <div id="saveHelpSteps">
+          <p>Right now your progress lives only in this browser. If you clear your browsing data or use another computer, it's gone. Saving to a folder keeps a copy as a file on your computer. You set it up once:</p>
+          <ol>
+            <li>Click <b>Choose save folder</b> above. A window opens to pick a folder.</li>
+            <li>Go to a place you'll remember, like <b>Documents</b> or <b>Desktop</b>.</li>
+            <li>Click <b>New folder</b> and name it something like <b>Spanish quiz progress</b>.</li>
+            <li>Open that new folder, then click <b>Select Folder</b> (on a Mac it says <b>Select</b>).</li>
+            <li>Your browser asks if this page can edit files there. Click <b>Edit files</b> or <b>Allow</b>.</li>
+          </ol>
+          <p>The dot above turns green and every answer is saved to a file called <b>spanish-quiz-progress.json</b> in that folder. Next time you open the quiz, you may see an <b>Allow</b> button here. Click it once to load your history.</p>
+          <p class="muted">Folder saving works in Chrome and Edge on a computer. In other browsers, like Safari and Firefox, your progress is kept in that browser only.</p>
+        </div>
+      </details>
     </div>
 
     <div class="card" id="overallCard">
@@ -147,22 +162,22 @@
 </main>
 <div id="dlg" class="dlg hidden" role="dialog" aria-modal="true"><div class="dlg-box"><p id="dlgMsg"></p><div class="row"><button class="primary" id="dlgYes">OK</button><button id="dlgNo">Cancel</button></div></div></div>
 
-<script src="data/persons.js?v=20261217a"></script>
-<script src="data/verbs.js?v=20261217a"></script>
-<script src="js/conjugation.js?v=20261217a"></script>
-<script src="data/tenses.js?v=20261217a"></script>
-<script src="js/grading.js?v=20261217a"></script>
-<script src="js/storage.js?v=20261217a"></script>
-<script src="js/quiz.js?v=20261217a"></script>
-<script src="js/results.js?v=20261217a"></script>
-<script src="js/setup.js?v=20261217a"></script>
-<script src="js/events.js?v=20261217a"></script>
-<script src="data/vocabulary.js?v=20261217a"></script>
-<script src="js/effects.js?v=20261217a"></script>
-<script src="js/tooltips.js?v=20261217a"></script>
-<script src="js/folder-save.js?v=20261217a"></script>
-<script src="js/voice.js?v=20261217a"></script>
-<script src="js/keyboard.js?v=20261217a"></script>
-<script src="js/version.js?v=20261217a"></script>
+<script src="data/persons.js?v=20261217b"></script>
+<script src="data/verbs.js?v=20261217b"></script>
+<script src="js/conjugation.js?v=20261217b"></script>
+<script src="data/tenses.js?v=20261217b"></script>
+<script src="js/grading.js?v=20261217b"></script>
+<script src="js/storage.js?v=20261217b"></script>
+<script src="js/quiz.js?v=20261217b"></script>
+<script src="js/results.js?v=20261217b"></script>
+<script src="js/setup.js?v=20261217b"></script>
+<script src="js/events.js?v=20261217b"></script>
+<script src="data/vocabulary.js?v=20261217b"></script>
+<script src="js/effects.js?v=20261217b"></script>
+<script src="js/tooltips.js?v=20261217b"></script>
+<script src="js/folder-save.js?v=20261217b"></script>
+<script src="js/voice.js?v=20261217b"></script>
+<script src="js/keyboard.js?v=20261217b"></script>
+<script src="js/version.js?v=20261217b"></script>
 </body>
 </html>

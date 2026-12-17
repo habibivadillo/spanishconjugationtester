@@ -19,6 +19,8 @@
   const loadHandle = () => idb("readonly", s => s.get("dir")).catch(() => null);
 
   function status(text, state, btn) {
+    // Once a folder is saving, fold the how-to away; otherwise keep it open.
+    if (el("saveHelp")) el("saveHelp").open = state !== "on";
     el("saveStatus").textContent = text;
     el("saveBox").className = "savebox" + (state ? " " + state : "");
     if (btn === null) el("folderBtn").classList.add("hidden");
@@ -64,7 +66,11 @@
   });
 
   (async () => {
-    if (!supported) return status("This browser can't save to a folder, so progress is saved in this browser only. Use Chrome or Edge for folder saving.", "", null);
+    if (!supported) {
+      el("saveHelpSteps").innerHTML = "<p>This browser can't save to a folder, so your progress is kept in this browser only. If you clear your browsing data, it's gone.</p>" +
+        "<p>To keep your progress in a folder on your computer, open the quiz in <b>Chrome</b> or <b>Edge</b>. This box will then show you how to pick the folder, step by step.</p>";
+      return status("This browser can't save to a folder, so progress is saved in this browser only. Use Chrome or Edge for folder saving.", "", null);
+    }
     const hd = await loadHandle();
     if (!hd) return;
     try {
