@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A Spanish verb conjugation quiz. You type the Spanish form of a highlighted English verb across fifteen tenses and all persons, then get a score, a breakdown by tense and person, and tips on your weak spots. Red and saffron design with an accent keyboard. Also called a Spanish verb drill or conjugation tester.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261216d">
+<link rel="stylesheet" href="css/style.css?v=20261217a">
 </head>
 <body>
 <header class="hero"><div class="hero-in">
@@ -18,16 +18,42 @@
 
   <!-- ============ SETUP SCREEN ============ -->
   <section id="setup">
+    <div class="card start-card">
+      <button class="cta" id="startBtn">Start the quiz <span class="cta-arrow" aria-hidden="true">→</span></button>
+      <p><a href="#overallCard" class="review-link" id="reviewBtn">Review your saved progress</a></p>
+    </div>
+
     <div class="card">
-      <h2 style="margin-top:0">Tenses to include</h2>
-      <div class="row">
+      <h2 style="margin-top:0">Verb types</h2>
+      <div class="row" id="classList"></div>
+      <p class="muted" id="appVersion" style="font-size:13px;margin:12px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Where your progress is saved</h2>
+      <div class="savebox" id="saveBox"><span class="dot"></span><span id="saveStatus">Progress is saved in this browser only.</span>
+        <button type="button" id="folderBtn">Choose save folder</button></div>
+    </div>
+
+    <div class="card" id="overallCard">
+      <h2 style="margin-top:0">Your progress across all quizzes</h2>
+      <div id="overallStats"></div>
+      <div class="row" style="margin-top:14px">
+        <button type="button" id="resetBtn">Reset saved progress</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHOOSE SCREEN (first step after Start) ============ -->
+  <section id="choose" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">These are the tenses you can practise</h2>
+      <p class="muted" style="margin:0">Which ones do you want to practise?</p>
+      <div class="row" style="margin-top:12px">
         <button type="button" id="allTenses">Select all</button>
         <button type="button" id="noTenses">Select none</button>
       </div>
       <div class="tense-grid" id="tenseList"></div>
-
-      <h2>Verb types</h2>
-      <div class="row" id="classList"></div>
 
       <h2>Quiz</h2>
       <div class="row">
@@ -48,21 +74,9 @@
       </div>
       <p class="muted" id="coverageInfo"></p>
       <div class="row">
-        <button class="primary" id="startBtn">Start quiz</button>
-        <button type="button" id="resetBtn">Reset saved progress</button>
+        <button class="primary" id="beginBtn">Begin quiz</button>
+        <button type="button" id="chooseBackBtn">Back</button>
       </div>
-      <p class="muted" id="appVersion" style="font-size:13px;margin:12px 0 0"></p>
-    </div>
-
-    <div class="card">
-      <h2 style="margin-top:0">Where your progress is saved</h2>
-      <div class="savebox" id="saveBox"><span class="dot"></span><span id="saveStatus">Progress is saved in this browser only.</span>
-        <button type="button" id="folderBtn">Choose save folder</button></div>
-    </div>
-
-    <div class="card" id="overallCard">
-      <h2 style="margin-top:0">Your progress across all quizzes</h2>
-      <div id="overallStats"></div>
     </div>
   </section>
 
@@ -133,22 +147,22 @@
 </main>
 <div id="dlg" class="dlg hidden" role="dialog" aria-modal="true"><div class="dlg-box"><p id="dlgMsg"></p><div class="row"><button class="primary" id="dlgYes">OK</button><button id="dlgNo">Cancel</button></div></div></div>
 
-<script src="data/persons.js?v=20261216d"></script>
-<script src="data/verbs.js?v=20261216d"></script>
-<script src="js/conjugation.js?v=20261216d"></script>
-<script src="data/tenses.js?v=20261216d"></script>
-<script src="js/grading.js?v=20261216d"></script>
-<script src="js/storage.js?v=20261216d"></script>
-<script src="js/quiz.js?v=20261216d"></script>
-<script src="js/results.js?v=20261216d"></script>
-<script src="js/setup.js?v=20261216d"></script>
-<script src="js/events.js?v=20261216d"></script>
-<script src="data/vocabulary.js?v=20261216d"></script>
-<script src="js/effects.js?v=20261216d"></script>
-<script src="js/tooltips.js?v=20261216d"></script>
-<script src="js/folder-save.js?v=20261216d"></script>
-<script src="js/voice.js?v=20261216d"></script>
-<script src="js/keyboard.js?v=20261216d"></script>
-<script src="js/version.js?v=20261216d"></script>
+<script src="data/persons.js?v=20261217a"></script>
+<script src="data/verbs.js?v=20261217a"></script>
+<script src="js/conjugation.js?v=20261217a"></script>
+<script src="data/tenses.js?v=20261217a"></script>
+<script src="js/grading.js?v=20261217a"></script>
+<script src="js/storage.js?v=20261217a"></script>
+<script src="js/quiz.js?v=20261217a"></script>
+<script src="js/results.js?v=20261217a"></script>
+<script src="js/setup.js?v=20261217a"></script>
+<script src="js/events.js?v=20261217a"></script>
+<script src="data/vocabulary.js?v=20261217a"></script>
+<script src="js/effects.js?v=20261217a"></script>
+<script src="js/tooltips.js?v=20261217a"></script>
+<script src="js/folder-save.js?v=20261217a"></script>
+<script src="js/voice.js?v=20261217a"></script>
+<script src="js/keyboard.js?v=20261217a"></script>
+<script src="js/version.js?v=20261217a"></script>
 </body>
 </html>

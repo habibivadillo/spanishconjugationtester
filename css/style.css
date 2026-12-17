@@ -32,7 +32,7 @@ button:disabled{opacity:.5;cursor:default}
 label{cursor:pointer;display:inline-flex;gap:8px;align-items:center;padding:4px 0}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--red)}
 select{font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
-#setup .row label{flex-wrap:wrap}
+#setup .row label,#choose .row label{flex-wrap:wrap}
 .progress{color:var(--muted);font-size:14px;font-weight:500}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
 .tag{font-size:13px;font-weight:600;background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 12px}
@@ -168,3 +168,20 @@ label:has(input:focus-visible){outline:3px solid var(--sun);outline-offset:2px}
   background:color-mix(in srgb,var(--card) 65%,transparent);
   border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);
   box-shadow:0 2px 8px rgba(0,0,0,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* Landing page: the Start button is the first thing you see */
+.start-card{text-align:center;padding:clamp(30px,6vw,48px) 16px}
+.cta{font:800 clamp(24px,5.5vw,34px)/1 Archivo,sans-serif;color:#fff;border:0;border-radius:999px;padding:24px clamp(36px,8vw,64px);
+  background:linear-gradient(135deg,#d61d3c 0%,var(--red) 55%,#8f0f24 100%);
+  box-shadow:0 14px 34px -10px rgba(184,21,47,.65),0 0 0 6px color-mix(in srgb,var(--sun) 45%,transparent);
+  display:inline-flex;align-items:center;gap:14px;animation:ctaGlow 2.4s ease-in-out infinite;transition:transform .15s,box-shadow .15s}
+.cta:hover{border:0;transform:translateY(-2px) scale(1.03);box-shadow:0 18px 40px -10px rgba(184,21,47,.75),0 0 0 8px color-mix(in srgb,var(--sun) 65%,transparent)}
+.cta:active{transform:translateY(0) scale(.99)}
+.cta-arrow{display:inline-block;transition:transform .2s}
+.cta:hover .cta-arrow{transform:translateX(6px)}
+@keyframes ctaGlow{0%,100%{box-shadow:0 14px 34px -10px rgba(184,21,47,.65),0 0 0 6px color-mix(in srgb,var(--sun) 45%,transparent)}
+  50%{box-shadow:0 14px 34px -10px rgba(184,21,47,.65),0 0 0 12px color-mix(in srgb,var(--sun) 20%,transparent)}}
+@media (prefers-reduced-motion:reduce){.cta{animation:none}.cta,.cta-arrow{transition:none}}
+.start-card p{margin:22px 0 0}
+.review-link{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.review-link:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}

@@ -57,7 +57,7 @@ function buildQuestion(combo) {
    ========================================================= */
 let quiz = null; // { questions, i, results: [{q, answer, g}] }
 const $ = id => document.getElementById(id);
-function show(id) { ["setup", "quiz", "results"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0, 0); }
+function show(id) { ["setup", "choose", "quiz", "results"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0, 0); }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 
 function askDialog(msg, onYes, okOnly) {

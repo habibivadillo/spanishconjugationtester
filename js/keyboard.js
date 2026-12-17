@@ -15,6 +15,7 @@
     if (e.key !== "Enter" || e.target !== document.body || !el("dlg").classList.contains("hidden")) return;
     e.preventDefault();
     if (visible("setup")) el("startBtn").click();
+    else if (visible("choose")) el("beginBtn").click();
     else if (visible("quiz")) { if (visible("nextBtn")) el("nextBtn").click(); else el("answer").focus(); }
     else if (visible("results")) el("practiceWeakBtn").focus();
   });
