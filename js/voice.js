@@ -18,7 +18,7 @@
   const mic = el("micBtn"), note = el("voiceNote"), box = el("answer");
   let rec = null, listening = false, pending = false, fromVoice = false;
   // Shown on the settings screen, so you can tell the newest files loaded.
-  const v = el("appVersion"); if (v) v.textContent = "Version 2026-12-17f" + (SR ? " · voice and keyboard ready" : " · typing only in this browser");
+  const v = el("appVersion"); if (v) v.textContent = "Version 2026-12-17g" + (SR ? " · voice and keyboard ready" : " · typing only in this browser");
 
   const say = (text, err) => { note.textContent = text; note.classList.toggle("err", !!err); };
   const clean = s => s.toLowerCase().replace(/^[\s¡¿"'.,;:!?]+|[\s"'.,;:!?]+$/g, "").replace(/\s+/g, " ");

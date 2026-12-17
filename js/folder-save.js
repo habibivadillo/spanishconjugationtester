@@ -75,6 +75,7 @@
       el("saveHelpSteps").innerHTML = "<p>Phones can't save to a folder, so your progress is kept in this browser on this phone.</p>" +
         "<p>It can be erased if you clear your browser's website data. On an iPhone, in Safari or Chrome, it may also be cleared if you don't open the quiz for about a week. " +
         "Adding the quiz to your <b>Home Screen</b> helps keep it: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>" +
+        "<p>To keep a copy that can't be cleared, you can <a href=\"save-guide.html\" class=\"review-link\">manually save your progress</a> to a file in your phone's Files app with the buttons below.</p>" +
         "<p class=\"muted\">To keep a copy in a folder, open the quiz in <b>Chrome</b> or <b>Edge</b> on a computer.</p>";
       return status("On a phone, your progress is saved in this browser.", "", null);
     }

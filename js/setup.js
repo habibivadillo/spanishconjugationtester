@@ -32,7 +32,7 @@ function renderSetupStats() {
     const a = byTense.get(t) || { n: 0, s: 0 }; a.n += st.n; a.s += st.s; byTense.set(t, a);
     const b = byPerson.get(+p) || { n: 0, s: 0 }; b.n += st.n; b.s += st.s; byPerson.set(+p, b);
   }
-  $("overallStats").innerHTML = "<p>" + store.quizzes.length + " quizzes, " + n + " answers, " + pct(s, n) + "% overall.</p>" +
+  $("overallStats").innerHTML = "<p>" + store.quizzes.length + (store.quizzes.length === 1 ? " quiz, " : " quizzes, ") + n + (n === 1 ? " answer, " : " answers, ") + pct(s, n) + "% overall.</p>" +
     "<h3>By tense</h3>" + tableHtml(byTense, k => TENSE_BY_ID[k] ? TENSE_BY_ID[k].name : k, TENSES.map(t => t.id)) +
     "<h3>By person</h3>" + tableHtml(byPerson, k => PERSON_NAMES[k], [0, 1, 2, 3, 4, 5]);
 }
