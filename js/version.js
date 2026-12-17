@@ -3,7 +3,7 @@
 // it reads .git to show the short commit hash, so after a git pull you can
 // see the page is up to date. Otherwise it shows the fallback version.
 (function () {
-  const FALLBACK = "2026-12-17c";
+  const FALLBACK = "2026-12-17d";
   const tag = document.createElement("div");
   tag.id = "versionTag";
   tag.setAttribute("aria-hidden", "true");
